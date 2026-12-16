@@ -9,6 +9,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     environment:
+      ICEPORT_EXTENSION_ID: "${ICEPORT_EXTENSION_ID:-}"
       ICEPORT_HOST: "0.0.0.0"
       ICEPORT_PORT: "47652"
       ICEPORT_DATA: "/data"

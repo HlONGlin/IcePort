@@ -11,7 +11,9 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const out = join(root, ".output/iceport/chrome-mv3");
+const store = process.argv.includes("--edge-store");
+const folder = store ? ".output/iceport-store" : ".output/iceport";
+const out = join(root, folder, "chrome-mv3");
 // Isolated edition. Keep WXT's original popup as an advanced tool.
 execFileSync(
   process.execPath,
@@ -22,8 +24,9 @@ execFileSync(
     env: {
       ...process.env,
       FACET_LOCALE: "zh",
-      FACET_EDITION: "full",
-      FACET_OUT_DIR: ".output/iceport",
+      FACET_EDITION: store ? "store" : "full",
+      FACET_TEST_GRANT_NM: "",
+      FACET_OUT_DIR: folder,
       FACET_TEST_KEY: "",
       FACET_TEST_COPY_IDS: "",
     },
@@ -56,11 +59,24 @@ Object.assign(manifest, {
     },
   ],
 });
+if (store) {
+  delete manifest.key;
+  delete manifest.externally_connectable;
+  if (
+    manifest.permissions.some((p) =>
+      ["debugger", "nativeMessaging"].includes(p),
+    ) ||
+    !manifest.optional_permissions?.includes("nativeMessaging")
+  )
+    throw Error("商店权限异常");
+}
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));
 const b = await chromium.launch();
 try {
   const svg = readFileSync(join(out, "iceport/icon.svg"), "utf8");
-  for (const [size, path] of Object.entries(manifest.icons)) {
+  for (const [size, path] of Object.entries(
+    store ? { ...manifest.icons, 300: "../logo.png" } : manifest.icons,
+  )) {
     const page = await b.newPage({ viewport: { width: +size, height: +size } });
     await page.setContent(
       `<style>body{margin:0}svg{width:100%;height:100%}</style>${svg}`,

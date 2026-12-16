@@ -24,6 +24,7 @@ import {
   select,
   tile,
 } from "./design.js";
+import { nasRoot } from "./links.mjs";
 
 const popup = location.search === "?popup";
 const quick = popup || location.search === "?panel";
@@ -180,9 +181,9 @@ function page() {
   const desk = state.items.filter((p) => !p.light);
   const offline = panel(
     "启用独立窗口",
-    `<p class="help">需安装本机连接器，运行 <code>pnpm ice:install</code> 后启动 <code>pnpm ice:desk</code>。轻量分区可直接使用。</p>${btn(
-      "refresh",
-      "重新连接",
+    `<p class="help">需安装本机连接器，当前扩展 ID <code>${chrome.runtime.id}</code>。运行 <code>pnpm ice:install</code> 后启动 <code>pnpm ice:desk</code>。轻量分区可直接使用。</p>${btn(
+      "reconnect",
+      "授权并重新连接",
       "refresh",
     )}`,
   );
@@ -588,23 +589,20 @@ async function act(op, id) {
     case "nasConfig": {
       const initial = nasAddress || state.config?.server || "";
       const root = (value) => {
-        if (!URL.canParse(value)) throw Error("请输入 NAS 的 HTTPS 根地址");
-        const url = new URL(value);
+        const address = nasRoot(value);
+        const url = new URL(address);
         if (
-          !(
-            url.protocol === "https:" ||
-            (url.protocol === "http:" && url.hostname === "127.0.0.1")
-          ) ||
-          url.username ||
-          url.password ||
-          url.pathname !== "/" ||
-          url.search ||
-          url.hash
+          url.protocol === "http:" &&
+          !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+          // eslint-disable-next-line no-alert -- require confirmation before opening an insecure origin
+          !window.confirm(
+            `${
+              address
+            } 使用未加密的 HTTP，网页内容可能被篡改。请勿输入令牌或登录凭据。建议改用 HTTPS 或 SSH 转发。仍要打开？`,
+          )
         )
-          throw Error(
-            "使用 HTTPS 或本机 127.0.0.1 根地址，请勿包含凭据、路径或参数",
-          );
-        return url.origin;
+          throw Error("已取消，地址未更改");
+        return address;
       };
       if (op === "nas" && initial) {
         await chrome.tabs.create({ url: root(initial) });
@@ -613,7 +611,7 @@ async function act(op, id) {
       }
       show(
         "NAS 网页管理台",
-        `${field("管理台根地址", `<input name="nas" type="url" placeholder="https://iceport.example.com" value="${e(initial)}">`)}<small>只保存网址。清空可移除快捷地址，本机同步设置保持不变。</small>`,
+        `${field("管理台根地址", `<input name="nas" type="url" placeholder="https://iceport.example.com" value="${e(initial)}">`)}<small>仅保存 HTTP 或 HTTPS 根地址。远程登录请用 HTTPS。清空可移除快捷地址，本机同步设置保持不变。</small>`,
         "保存并打开",
         async (data) => {
           const address = data.nas ? root(data.nas) : "";
@@ -877,6 +875,15 @@ async function act(op, id) {
       );
       return;
     case "refresh":
+      break;
+    case "reconnect":
+      if (
+        !state.config &&
+        chrome.runtime
+          .getManifest()
+          .optional_permissions?.includes("nativeMessaging")
+      )
+        await chrome.permissions.request({ permissions: ["nativeMessaging"] });
       break;
     default:
       return;

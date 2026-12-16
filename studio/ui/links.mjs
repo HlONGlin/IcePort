@@ -23,3 +23,13 @@ export function localLink(value) {
     return null;
   }
 }
+
+export function nasRoot(value) {
+  const raw = value.trim();
+  if (!/^https?:\/\/[^/\\@?#\s]+\/?$/i.test(raw) || !URL.canParse(raw))
+    throw Error("请输入 HTTP 或 HTTPS 根地址，不要包含凭据、路径、参数或片段");
+  const url = new URL(raw);
+  if (!url.hostname || url.port === "0")
+    throw Error("请检查管理台根地址和端口");
+  return url.origin;
+}

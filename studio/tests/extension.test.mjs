@@ -5,9 +5,32 @@ import { join } from "node:path";
 import test from "node:test";
 import { chromium } from "@playwright/test";
 
-import { base, origin } from "../paths.mjs";
-import { localLink } from "../ui/links.mjs";
+import { base, origin as unpackedOrigin } from "../paths.mjs";
+import { localLink, nasRoot } from "../ui/links.mjs";
 
+test("NAS shortcuts accept only HTTP(S) roots", () => {
+  for (const value of [
+    "http://nas.example:47652",
+    "http://192.168.1.2:8080",
+    "http://[::1]:47652",
+    "https://nas.example",
+    "http://localhost",
+  ])
+    assert.equal(nasRoot(`${value}/`), value);
+  for (const value of [
+    "https://x@nas.example",
+    "http://a:b@host",
+    "https://host/path",
+    "https://host/..",
+    "http://host?",
+    "https://host#",
+    "javascript:void(0)",
+    "file:///",
+    "http://host:65536",
+    "http://host:0",
+  ])
+    assert.throws(() => nasRoot(value));
+});
 test("page transfer accepts ordinary HTTP(S) and removes parameters and fragments", () => {
   for (const url of [
     "file:///test",
@@ -24,7 +47,13 @@ test("page transfer accepts ordinary HTTP(S) and removes parameters and fragment
   );
 });
 test("MV3 manager, popup and sidebar share actual containers and hand off a page", async (t) => {
-  const dir = join(base, "../.output/iceport/chrome-mv3");
+  const store = process.env.ICEPORT_TEST_STORE === "1";
+  const dir = join(
+    base,
+    store
+      ? "../.output/iceport-store/chrome-mv3"
+      : "../.output/iceport/chrome-mv3",
+  );
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html");
     res.end("<title>IcePort test</title><h1>Local demo</h1>");
@@ -43,7 +72,8 @@ test("MV3 manager, popup and sidebar share actual containers and hand off a page
   const worker =
     context.serviceWorkers()[0] ||
     (await context.waitForEvent("serviceworker", { timeout: 8000 }));
-  assert.ok(worker.url().startsWith(origin));
+  const origin = worker.url().split("/").slice(0, 3).join("/");
+  if (!store) assert.equal(origin, unpackedOrigin);
   const p = await context.newPage();
   p.setDefaultTimeout(6000);
   const click = (op) => p.locator(`[data-do=${op}]`).first().click();
@@ -110,6 +140,11 @@ test("MV3 manager, popup and sidebar share actual containers and hand off a page
     await p.waitForSelector("body:not(.busy)");
   }
   await p.click("[data-do=nav][data-id=data]");
+  // Remove the transfer test's automatic routing before testing a plain NAS tab.
+  await p.evaluate(async () => {
+    const { facet } = await import(new URL("./data.js", location.href).href);
+    await facet("removeDomainRule", "127.0.0.1");
+  });
   await click("nasConfig");
   await p.fill("[name=nas]", website);
   await p.click("#modal [type=submit]");
@@ -117,6 +152,20 @@ test("MV3 manager, popup and sidebar share actual containers and hand off a page
     .locator("#err")
     .getByText(/根地址/)
     .waitFor();
+  await p.fill("[name=nas]", "http://nas.example:47652");
+  p.once("dialog", (dialog) => dialog.dismiss());
+  await p.click("#modal [type=submit]");
+  await p
+    .locator("#err")
+    .getByText(/已取消/)
+    .waitFor();
+  assert.equal(
+    await p.evaluate(
+      async () =>
+        (await chrome.storage.local.get("iceportNasUrl")).iceportNasUrl,
+    ),
+    undefined,
+  );
   await p.fill("[name=nas]", new URL(website).origin);
   const opened = context.waitForEvent("page", { timeout: 7000 });
   await p.click("#modal [type=submit]");

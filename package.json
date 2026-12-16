@@ -1,6 +1,6 @@
 {
     "name":  "iceport",
-    "version":  "1.0.0",
+    "version":  "1.0.1",
     "private":  true,
     "description":  "IcePort private browser profiles for Edge and Linux NAS",
     "license":  "MIT",
@@ -13,6 +13,7 @@
     "scripts":  {
                     "ice:build":  "node studio/build.mjs",
                     "ice:start":  "node studio/start.mjs",
+                    "ice:store":  "node studio/package.mjs --edge-store",
                     "ice:package":  "node studio/package.mjs",
                     "ice:test:native":  "node --test studio/tests/native-edge.mjs",
                     "ice:native":  "node studio/native-build.mjs",

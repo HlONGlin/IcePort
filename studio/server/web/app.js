@@ -17,7 +17,7 @@ const uuid = () => {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.*)$/, "$1-$2-$3-$4-$5");
 };
 const ext =
-  "chrome-extension://opjklnjipmggipfjooamgbicgobojbpk/iceport/launch.html";
+  `chrome-extension://${document.documentElement.dataset.extension}/iceport/launch.html`;
 const actions = new Map(
   Object.entries({
     create: "创建",
@@ -67,6 +67,10 @@ const remoteButton = (p) =>
     : "";
 $("host").textContent = location.host;
 $("warning").hidden = window.isSecureContext;
+if (!window.isSecureContext) {
+  $("signin").elements.key.disabled = true;
+  $("signin").querySelector("button").disabled = true;
+}
 $("signin").elements.device.value = `网页-${uuid().slice(0, 6)}`;
 function notice(text) {
   clearTimeout(timer);
@@ -286,6 +290,7 @@ async function refresh() {
 }
 $("signin").onsubmit = (ev) => {
   ev.preventDefault();
+  if (!window.isSecureContext) return;
   task(async () => {
     const form = ev.target.elements;
     key = form.key.value.trim();

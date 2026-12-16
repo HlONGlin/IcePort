@@ -450,11 +450,25 @@ async function serveWeb(req, res, cloud) {
     "X-Frame-Options": "DENY",
     "X-Content-Type-Options": "nosniff",
   });
-  res.end(bytes);
+  if (file === "index.html" && process.env.ICEPORT_EXTENSION_ID)
+    res.end(
+      bytes
+        .toString()
+        .replace(
+          "opjklnjipmggipfjooamgbicgobojbpk",
+          process.env.ICEPORT_EXTENSION_ID,
+        ),
+    );
+  else res.end(bytes);
   return true;
 }
 
 export async function startServer(options = {}) {
+  if (
+    process.env.ICEPORT_EXTENSION_ID &&
+    !/^[a-p]{32}$/.test(process.env.ICEPORT_EXTENSION_ID)
+  )
+    throw Error("ICEPORT_EXTENSION_ID 无效");
   const config = configuration(options);
   const makeCloud =
     config.web && options.cloud

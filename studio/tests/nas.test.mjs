@@ -53,6 +53,18 @@ test("NAS web clients can edit, reserve, release, import, share and revoke a pro
     headless: true,
   });
   try {
+    const unsafe = await browser.newPage();
+    await unsafe.route("http://nas.example:47652/**", async (r) => {
+      const res = await fetch(url + new URL(r.request().url()).pathname);
+      await r.fulfill({
+        body: Buffer.from(await res.arrayBuffer()),
+        contentType: res.headers.get("content-type"),
+      });
+    });
+    await unsafe.goto("http://nas.example:47652/");
+    assert.ok(await unsafe.locator("#warning").isVisible());
+    assert.ok(await unsafe.locator("#signin [name=key]").isDisabled());
+    await unsafe.close();
     const errors = [];
     const login = async (token, width) => {
       const p = await browser.newPage({ viewport: { width, height: 900 } });

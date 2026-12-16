@@ -18,7 +18,7 @@ IcePort 把 SplitSession 的轻量标签分区、独立 Edge 窗口、分区服�
 4. 固定 IcePort 图标，打开“管理台”。显示“本机服务在线”后，在“新建分区”里选择“独立窗口”。可设置名称、分组、语言、时区、窗口宽高及出口。点击启动，检查“设备与锁”，停止后再编辑。
 5. 使用完毕先保存网页内容，再停止分区，按 Ctrl+C 退出服务。取消当前用户注册用 `pnpm ice:uninstall`，然后可以在 Edge 中移除扩展。移除扩展可能丢失其轻量分区数据。卸载连接器会保留本机独立数据目录。
 
-**本机注册** 使用 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.iceport.studio`，只允许 ID `opjklnjipmggipfjooamgbicgobojbpk`。无需管理员权限。移动项目时请先解除旧位置的注册，再从新位置启动。
+**本机注册** 使用 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.iceport.studio`，默认只允许 ID `opjklnjipmggipfjooamgbicgobojbpk`。商店版按[扩展 ID 配置](EDGE-STORE.md)注册。无需管理员权限。移动项目时请先解除旧位置的注册，再从新位置启动。
 
 ## 数据归属与迁移
 

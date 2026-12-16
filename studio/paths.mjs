@@ -8,7 +8,10 @@ export const home = resolve(
 );
 export const deskPort = Number(process.env.ICEPORT_DESK_PORT || 47651);
 export const deskURL = `http://127.0.0.1:${deskPort}`;
-export const origin = "chrome-extension://opjklnjipmggipfjooamgbicgobojbpk";
+const extensionId =
+  process.env.ICEPORT_EXTENSION_ID || "opjklnjipmggipfjooamgbicgobojbpk";
+if (!/^[a-p]{32}$/.test(extensionId)) throw Error("ICEPORT_EXTENSION_ID 无效");
+export const origin = `chrome-extension://${extensionId}`;
 export const host = "com.iceport.studio";
 export const executable = join(
   base,

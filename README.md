@@ -4,6 +4,8 @@
 
 **[下载 Edge 扩展 ZIP](https://github.com/HlONGlin/IcePort/releases/latest/download/IcePort-Edge.zip)** · [中文安装指南](INSTALL.md) · [NAS 部署](studio/server/NAS.md) · [API 与 AI 授权](studio/server/README.md)
 
+[隐私说明](PRIVACY.md) · [Edge 商店版构建说明](studio/EDGE-STORE.md)
+
 ## 第一次使用
 
 1. 下载扩展，解压到固定目录。
