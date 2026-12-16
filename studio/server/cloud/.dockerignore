@@ -1,0 +1,13 @@
+*
+!worker.mjs
+!openbox.xml
+!policies.json
+!package.json
+!package-lock.json
+!gateway.mjs
+!core/**
+!core
+!nodes.mjs
+!files.mjs
+!autoconfig.js
+!iceport.cfg

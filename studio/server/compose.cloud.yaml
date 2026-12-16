@@ -1,0 +1,53 @@
+services:
+  iceport:
+    image: ${COMPOSE_PROJECT_NAME}-nas-web:local
+    build:
+      context: ./cloud
+      dockerfile: Dockerfile.web
+    environment:
+      ICEPORT_CLOUD: "1"
+      ICEPORT_AI_TOKEN: "${ICEPORT_AI_TOKEN:-}"
+    depends_on:
+      browser:
+        condition: service_healthy
+    volumes:
+      - iceport_ipc:/ipc:ro
+  browser:
+    image: ${COMPOSE_PROJECT_NAME}-nas-browser:local
+    build:
+      context: ./cloud
+      args:
+        ICEPORT_UID: "${ICEPORT_UID:-1000}"
+        ICEPORT_GID: "${ICEPORT_GID:-1000}"
+    user: "${ICEPORT_UID:-1000}:${ICEPORT_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777,size=512m
+    shm_size: 512m
+    pids_limit: 768
+    mem_limit: "${ICEPORT_BROWSER_MEMORY:-3g}"
+    environment:
+      ICEPORT_MAX_BROWSERS: "${ICEPORT_MAX_BROWSERS:-2}"
+      ICEPORT_IDLE_MINUTES: "${ICEPORT_IDLE_MINUTES:-15}"
+    volumes:
+      - iceport_ipc:/ipc
+      - ./browsers:/browsers
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get({socketPath:'/ipc/manager',path:'/status'},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 4s
+      start_period: 8s
+      retries: 3
+    stop_grace_period: 20s
+volumes:
+  iceport_ipc: {}

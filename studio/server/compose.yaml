@@ -1,0 +1,35 @@
+services:
+  iceport:
+    image: node:24-bookworm-slim
+    user: "${ICEPORT_UID:-1000}:${ICEPORT_GID:-1000}"
+    working_dir: /app
+    command: ["node", "main.mjs"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      ICEPORT_HOST: "0.0.0.0"
+      ICEPORT_PORT: "47652"
+      ICEPORT_DATA: "/data"
+      ICEPORT_TOKEN: "${ICEPORT_TOKEN:?Set ICEPORT_TOKEN in .env}"
+      ICEPORT_ADMIN_TOKEN: "${ICEPORT_ADMIN_TOKEN:?Set ICEPORT_ADMIN_TOKEN in .env}"
+    ports:
+      - "${ICEPORT_BIND:-127.0.0.1}:${ICEPORT_PORT:-47652}:47652"
+    volumes:
+      - ./main.mjs:/app/main.mjs:ro
+      - ./validation.mjs:/app/validation.mjs:ro
+      - ./web:/app/web:ro
+      - ./data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:47652/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

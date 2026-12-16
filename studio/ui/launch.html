@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IcePort · 确认启动</title>
+    <link rel="stylesheet" href="default.css" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="launch.js"></script>
+  </head>
+  <body>
+    <main class="launch-page">
+      <div class="panel padded stack" hidden id="prompt">
+        <div class="row">
+          <img src="icon.svg" width="32" alt="" />
+          <h2>IcePort · 确认启动</h2>
+        </div>
+        <p class="help">
+          请核对本机连接的 NAS
+          和分区信息。确认后会在这台电脑上启动独立窗口并申请使用权。
+        </p>
+        <div class="stack wraptext" id="preview"></div>
+        <p id="result" class="notice" role="status">
+          正在从本机连接器核对配置…
+        </p>
+        <div class="row">
+          <button id="start" class="btn primary" hidden>确认启动</button
+          ><button id="manager" class="btn">打开管理台</button
+          ><button id="again" class="btn">重新检查</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

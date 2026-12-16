@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="How SplitSession handles your data: everything stays on your computer, and the extension sends nothing to the developer or to any server.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://misyuk-t.github.io/splitsession{{ page.url }}">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+  <link rel="apple-touch-icon" href="assets/icon-128.png">
+  <link rel="preload" href="assets/fonts/silkscreen-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="SplitSession">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:image" content="https://misyuk-t.github.io/splitsession/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://misyuk-t.github.io/splitsession/assets/og-image.png">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><img class="logo" src="assets/logo.svg" width="28" height="28" alt="">SplitSession</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="./#about">About</a>
+        <a href="./#features">Features</a>
+        <a href="./#install">Install</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="prose">
+    <div class="wrap">
+      <div class="doc">
+        <a class="back" href="./">&lt; Back to SplitSession</a>
+        {{ content }}
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <ul>
+        <li><a href="https://github.com/Misyuk-T/splitsession/blob/main/LICENSE">MIT</a></li>
+        <li><a href="https://github.com/Misyuk-T/splitsession">GitHub</a></li>
+        <li><a href="privacy">Privacy</a></li>
+        <li><a href="https://github.com/Misyuk-T/splitsession/issues">Issues</a></li>
+        <li><a href="https://ko-fi.com/tomashdev" rel="noopener">Support on Ko-fi</a></li>
+      </ul>
+      <p class="meta">Chrome extension &middot; Version 0.1</p>
+      <p class="note">By Taras Misiuk. This site sets no cookies and loads nothing from other hosts.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tables = document.querySelectorAll(".prose table");
+      Array.prototype.forEach.call(tables, function (t) {
+        var heads = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
+        Array.prototype.forEach.call(t.querySelectorAll("tbody tr"), function (tr) {
+          Array.prototype.forEach.call(tr.children, function (td, i) {
+            if (i > 0 && heads[i]) td.setAttribute("data-label", heads[i]);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+body {
+  min-height: 100vh;
+}
+.launch-page {
+  width: min(95%, 620px);
+  margin: 10vh auto;
+  padding: 10px;
+}
+.launch-page .row {
+  flex-wrap: wrap;
+}
+html.popup {
+  width: 404px;
+  max-height: 590px;
+  overflow: auto;
+}
+html.popup body {
+  min-height: 0;
+}
+.quick aside {
+  display: none;
+}
+.quick .shell {
+  margin-left: 0;
+}
+html.quick header {
+  padding: 0 14px;
+  font-size: 13px;
+}
+.quick header .brand {
+  height: auto;
+  gap: 6px;
+  padding: 0;
+  font-size: 19px;
+  color: var(--ink);
+}
+.quick header .brand svg {
+  width: 25px;
+}
+.quick .tools {
+  gap: 6px;
+}
+.quick .tools select {
+  max-width: 100%;
+}
+.quick main {
+  padding: 12px;
+}
+.quick .panel {
+  border-radius: 11px;
+}
+.quick .entry b {
+  max-width: 39vw;
+}
+.quick .banner {
+  height: 88px;
+}
+.quick .title {
+  margin-bottom: 12px;
+}
+.quick .stat span {
+  font-size: 11px;
+}
+.quick .stat strong {
+  font-size: 23px;
+}
+.quick .search {
+  width: 100%;
+}
+.quick .row.wrap > .btn {
+  padding-inline: 8px;
+}
+.quick .tools .search {
+  order: 0;
+}
+.quick .title h1 {
+  font-size: 18px;
+}
+.quick .title .btn {
+  font-size: 12px;
+  min-height: 32px;
+  height: 32px;
+}
+.quick .title .row {
+  gap: 6px;
+}
+.quick .card {
+  padding: 12px;
+}
+.quick .cardline {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.quick .notice {
+  font-size: 12px;
+  padding: 10px 12px;
+}
+.quick .dialogBody,
+.quick .dialogTop,
+.quick .dialogFoot {
+  padding: 14px;
+}
+.quick .actions .btn {
+  padding: 0 9px;
+}
+.quick .fields {
+  grid-template-columns: 1fr;
+}
+.quick .cards {
+  padding: 0 11px 10px;
+}
+.quick .sidebarButton {
+  gap: 4px;
+}
+.service,
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.75;
+}
+.service {
+  margin: 0 3px 12px;
+}
+.status {
+  max-width: 100%;
+}
+.statusLine {
+  margin: 12px 0;
+}
+.wraptext {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+}
+.compact {
+  font-size: 12px;
+}
+.nowrap .i,
+.tiny .i {
+  width: 15px;
+  height: 15px;
+}
+.card small {
+  display: block;
+}
+.card .entry {
+  flex: 1;
+}
+.card .entry b {
+  max-width: 180px;
+}
+.quick .card .entry b {
+  max-width: 39vw;
+}
+.card .actions {
+  gap: 5px;
+}
+.tablebox td:first-child,
+.tablebox th:first-child {
+  width: auto;
+  padding-right: 14px;
+}
+.tablebox td {
+  height: 76px;
+}
+.tablebox tbody tr:last-child td {
+  border-bottom: 0;
+}
+.tablebox .entry b {
+  max-width: 180px;
+}
+.tablebox .clip {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 142px;
+}
+.tabs {
+  padding: 0 15px 12px;
+}
+.cards {
+  padding-bottom: 20px;
+}
+.alert {
+  padding: 12px 15px;
+  border: 1px solid #ebd9b9;
+  background: #fff9ef;
+  border-radius: 10px;
+  color: #976015;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.sidebtn {
+  font-size: 13px;
+}
+.card .node {
+  min-width: 0;
+}
+.secondary {
+  color: var(--muted);
+  font-size: 13px;
+}
+.quick .title .btn .i {
+  width: 14px;
+}
+.sidefoot {
+  margin-top: auto;
+  padding-top: 20px;
+}
+.loader {
+  position: fixed;
+  top: 0;
+  height: 3px;
+  background: var(--blue);
+  inset-inline: 0;
+  z-index: 70;
+}
+body.busy button,
+body.busy form {
+  pointer-events: none;
+  opacity: 0.7;
+}
+@media (max-width: 950px) {
+  .tablebox .colgroup {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .card .entry b {
+    max-width: 42vw;
+  }
+  .panel .listline .btn {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .title .btn {
+    padding: 5px 8px;
+  }
+  .menuName {
+    font-weight: 600;
+  }
+  .quick .menuName {
+    display: none;
+  }
+  .tools select {
+    max-width: 100%;
+  }
+  .row.tools {
+    flex-wrap: wrap;
+  }
+  .tools .search {
+    width: 100%;
+  }
+}
+@media (max-width: 355px) {
+  .quick .title h1 {
+    display: none;
+  }
+  .quick .title .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .quick .actions .btn {
+    padding-inline: 5px;
+  }
+  .quick .card .entry b {
+    max-width: 35vw;
+  }
+  .quick .tile {
+    width: 28px;
+    height: 28px;
+  }
+  .quick .status {
+    padding-inline: 5px;
+  }
+  .quick .title .row {
+    justify-content: flex-end;
+  }
+  .quick .entry {
+    gap: 6px;
+  }
+}

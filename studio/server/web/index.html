@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <title>IcePort · NAS 分区中心</title>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="row wrap">
+        <div class="brand">
+          <img alt="" src="/icon.svg" />IcePort <small>NAS</small>
+        </div>
+        <div class="spacer"></div>
+        <span id="role"></span><button id="logout" hidden>退出</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="overline">
+            <span class="dot"></span> PRIVATE WORKSPACE
+          </div>
+          <h1>分区中心</h1>
+          <p id="host"></p>
+        </div>
+        <svg
+          viewBox="0 0 560 180"
+          preserveAspectRatio="xMaxYMax meet"
+          aria-hidden="true"
+        >
+          <path
+            fill="#d6e8ff"
+            d="M0 180 159 92 230 120 351 31 449 94 560 54V180Z"
+          />
+          <path
+            fill="#a8ceff"
+            d="M42 180 230 120 351 31 292 115 337 151 449 94 560 54V180Z"
+          />
+          <path
+            fill="#75afff"
+            d="M0 180 195 132 249 156 351 31 315 106 358 137 490 75 560 108V180Z"
+          />
+          <path
+            fill="#4185fb"
+            d="M101 180 225 148 249 156 351 31 294 147 367 116 418 139 490 75 560 108V180Z"
+          />
+          <path
+            fill="#285ce6"
+            d="M252 180 367 116 334 163 418 139 490 75 466 142 560 108V180Z"
+          />
+          <g stroke="white" fill="none">
+            <path
+              opacity=".6"
+              d="M114 180 195 132 249 156 351 31 367 116 418 139 490 75 520 141 560 108M235 180 294 147 334 163 418 139 466 142 520 141 550 180"
+            />
+            <path
+              stroke-dasharray="5 5"
+              stroke-width="2"
+              d="M111 116 Q210 -3 351 31 T490 75"
+            />
+          </g>
+          <g fill="#2253ed" stroke="white" stroke-width="4">
+            <circle cx="111" cy="116" r="6" />
+            <circle cx="351" cy="31" r="8" />
+            <circle cx="490" cy="75" r="6" />
+          </g>
+        </svg>
+      </section>
+      <p id="warning" hidden>
+        当前连接使用明文 HTTP。请先通过 NAS 的 HTTPS
+        反向代理访问，避免访问令牌在网络中暴露。
+      </p>
+      <section id="login" class="box">
+        <h2>连接到 NAS</h2>
+        <p>输入这台服务器的访问令牌。刷新或退出后需要重新输入。</p>
+        <form id="signin" method="post">
+          <label
+            >设备名称<input
+              name="device"
+              required
+              maxlength="44"
+              placeholder="例如，书房电脑"
+          /></label>
+          <label
+            >访问令牌<input
+              name="key"
+              type="password"
+              required
+              maxlength="512"
+              autocomplete="off"
+              placeholder="普通或管理员令牌"
+          /></label>
+          <button class="primary">进入分区中心</button>
+        </form>
+      </section>
+      <section hidden id="workspace">
+        <nav class="worknav row" aria-label="管理工具">
+          <strong id="cloudState">配置中心</strong>
+          <span class="spacer"></span>
+          <button id="devices">设备与锁</button>
+          <button id="network">出口分配</button>
+          <button id="system">运行状态</button
+          ><button id="settings" hidden>浏览器设置</button>
+          <button id="apiInfo">接口说明</button>
+          <button id="backup" hidden>备份配置</button>
+        </nav>
+        <div class="row tools">
+          <div id="filters" class="row"></div>
+          <div class="spacer"></div>
+          <button id="logs" hidden>审计日志</button
+          ><button id="refresh">刷新</button
+          ><button id="import">导入配置</button
+          ><input hidden type="file" id="file" accept=".json" /><button
+            class="primary"
+            id="create"
+          >
+            ＋ 新建分区
+          </button>
+        </div>
+        <div class="box list">
+          <div class="row search">
+            <input
+              id="query"
+              type="search"
+              placeholder="搜索分区、分组或节点"
+              aria-label="搜索分区"
+            />
+            <select id="group" aria-label="筛选分组">
+              <option value="">全部分组</option>
+            </select>
+            <div class="spacer"></div>
+            <span id="stamp"></span>
+          </div>
+          <div id="items"></div>
+        </div>
+        <footer id="hint">
+          网页调用会占用配置并自动续租。启动独立窗口前请先归还网页使用权，并在本机
+          Edge 扩展中连接同一服务。
+        </footer>
+      </section>
+    </main>
+    <section hidden id="desktop" aria-label="NAS 浏览器">
+      <div class="row bar">
+        <img src="/icon.svg" alt="" width="26" />
+        <b id="remoteName"></b><span id="state" role="status"></span>
+        <span class="spacer"></span>
+        <button id="fileCenter">分区文件</button>
+        <button id="keyboard">输入文字</button>
+        <button id="fit">实际尺寸</button>
+        <button id="full">全屏</button>
+        <button id="retry">重连</button>
+        <button id="leave">暂离</button>
+        <button id="shutdown">停止浏览器</button>
+      </div>
+      <div id="screen"></div>
+      <form id="typing" hidden>
+        <input
+          name="words"
+          aria-label="输入普通文字"
+          autocomplete="off"
+          maxlength="500"
+          placeholder="发送普通文字到已聚焦的输入框，勿填写敏感数据"
+        />
+        <button>发送</button>
+        <button type="button" id="dismiss">收起</button>
+      </form>
+    </section>
+    <dialog id="dialog">
+      <div class="row">
+        <h2 id="title"></h2>
+        <div class="spacer"></div>
+        <button id="close" aria-label="关闭">×</button>
+      </div>
+      <div id="content"></div>
+      <p id="formError" role="alert" hidden></p>
+    </dialog>
+    <div role="status" id="message" hidden></div>
+  </body>
+</html>

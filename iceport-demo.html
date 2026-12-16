@@ -1,0 +1,2499 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <title>IcePort · 分区管理</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #172441;
+        --muted: #718098;
+        --line: #e4e9f1;
+        --blue: #275ff6;
+        --bg: #f4f7fc;
+        --side: 224px;
+        --gap: clamp(22px, 2.4vw, 44px);
+        font:
+          14px/1.55 "Segoe UI",
+          "Microsoft YaHei UI",
+          "PingFang SC",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 0;
+        background: none;
+        padding: 0;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition:
+          background 0.16s,
+          color 0.16s,
+          border-color 0.16s;
+        white-space: nowrap;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #82baff;
+        outline-offset: 2px;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      .i {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .wrap {
+        flex-wrap: wrap;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .mono,
+      code,
+      pre {
+        font-family: Consolas, "Courier New", monospace;
+      }
+      .blue {
+        color: var(--blue);
+      }
+      .bold,
+      b {
+        font-weight: 600;
+      }
+      .nowrap {
+        white-space: nowrap;
+      }
+      .icon {
+        height: 34px;
+        width: 34px;
+        border-radius: 8px;
+        color: #64738a;
+      }
+      .icon:hover,
+      .plain:hover {
+        background: #edf3ff;
+        color: var(--blue);
+      }
+      .btn,
+      input:not([type="checkbox"]),
+      select,
+      textarea {
+        border: 1px solid #dce3ee;
+        border-radius: 8px;
+        background: white;
+        min-height: 38px;
+        padding: 8px 13px;
+        font-size: 13px;
+        min-width: 0;
+      }
+      .btn {
+        box-shadow: 0 2px 3px #182f5a04;
+        font-weight: 500;
+      }
+      .btn .i {
+        width: 16px;
+        height: 16px;
+      }
+      .btn:hover {
+        border-color: #93b5fc;
+        color: var(--blue);
+      }
+      .primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+        box-shadow: 0 3px 8px #265bf52b;
+      }
+      .primary:hover {
+        background: #1849d9;
+        color: white;
+        border-color: #1849d9;
+      }
+      .danger,
+      .danger:hover {
+        color: #c43f48;
+        border-color: #fac8c8;
+        background: #fff6f5;
+      }
+      .link {
+        font-size: 13px;
+        color: var(--blue);
+      }
+      .link:hover {
+        text-decoration: underline;
+      }
+      input[type="checkbox"] {
+        appearance: none;
+        width: 15px;
+        height: 15px;
+        border: 1px solid #c8d2e1;
+        border-radius: 4px;
+        background: #fff;
+        cursor: pointer;
+        margin: 0;
+        display: inline-grid;
+        place-items: center;
+        vertical-align: middle;
+        flex: none;
+      }
+      input[type="checkbox"]:checked,
+      input:indeterminate {
+        background: var(--blue);
+        border-color: var(--blue);
+      }
+      input[type="checkbox"]:checked:after {
+        content: "";
+        width: 7px;
+        height: 4px;
+        border: solid white;
+        border-width: 0 0 2px 2px;
+        transform: translateY(-1px) rotate(-45deg);
+      }
+      input:indeterminate:after {
+        content: "";
+        width: 8px;
+        height: 2px;
+        background: white;
+      }
+      select {
+        cursor: pointer;
+        appearance: none;
+        background: white
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%2366758f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+          no-repeat right 12px center;
+        padding-right: 36px;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #92a0b4;
+      }
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--side);
+        background: linear-gradient(165deg, #121f39, #0c172d 82%);
+        color: #b9c7dd;
+        display: flex;
+        flex-direction: column;
+        padding: 0 15px 18px;
+        z-index: 20;
+        overflow-y: auto;
+      }
+      .brand {
+        height: 86px;
+        flex: none;
+        padding-left: 10px;
+        color: white;
+        justify-content: flex-start;
+        gap: 11px;
+        letter-spacing: -1px;
+        font-size: 26px;
+        font-weight: 650;
+      }
+      .brand svg {
+        width: 36px;
+      }
+      .brand small {
+        letter-spacing: 1.3px;
+        font-size: 9px;
+        font-weight: 600;
+        color: #82abff;
+        margin: 7px 0 0 -4px;
+      }
+      .navlabel {
+        color: #8190a9;
+        font-size: 11.5px;
+        margin: 23px 15px 10px;
+        letter-spacing: 1.3px;
+      }
+      nav button,
+      .sidebtn {
+        justify-content: flex-start;
+        width: 100%;
+        height: 43px;
+        padding: 0 15px;
+        border-radius: 8px;
+        gap: 13px;
+        margin: 2px 0;
+      }
+      nav .i,
+      .sidebtn .i {
+        width: 19px;
+        height: 19px;
+      }
+      nav button:hover,
+      .sidebtn:hover {
+        background: #ffffff0b;
+        color: #fff;
+      }
+      nav button.on,
+      .sidebtn.on {
+        background: linear-gradient(100deg, #245af1, #3475fb);
+        color: white;
+        box-shadow: 0 5px 16px #032a7c44;
+      }
+      nav .badge {
+        margin-left: auto;
+        background: #ffffff12;
+        border-radius: 5px;
+        min-width: 22px;
+        font-size: 11px;
+        color: #b7cdfa;
+        padding: 1px 5px;
+      }
+      nav button.on .badge {
+        background: #ffffff27;
+        color: white;
+      }
+      .bottom {
+        margin-top: auto;
+        padding-top: 42px;
+        position: relative;
+      }
+      .server {
+        border: 1px solid #ffffff17;
+        background: linear-gradient(124deg, #ffffff09, #468df719);
+        border-radius: 11px;
+        padding: 15px;
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 0 0 13px;
+        position: relative;
+        overflow: hidden;
+      }
+      .server:hover {
+        border-color: #669bdfaa;
+      }
+      .server .row {
+        font-size: 13px;
+        color: #e7f2ff;
+        gap: 8px;
+      }
+      .server small {
+        color: #90a5c5;
+        display: block;
+        margin-top: 7px;
+        font-size: 11px;
+      }
+      .server .line {
+        background: #354660;
+        height: 4px;
+        border-radius: 5px;
+        margin: 12px 0 0;
+      }
+      .server .line div {
+        background: linear-gradient(90deg, #3673ff, #66cffa);
+        height: 100%;
+        border-radius: 5px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        display: inline-block;
+        flex: none;
+      }
+      .good {
+        color: #10ac85;
+      }
+      .bad {
+        color: #da810c;
+      }
+      .shell {
+        margin-left: var(--side);
+      }
+      header {
+        height: 66px;
+        background: white;
+        padding: 0 var(--gap);
+        border-bottom: 1px solid var(--line);
+      }
+      header .row {
+        gap: 16px;
+      }
+      .crumb {
+        font-size: 13px;
+        gap: 12px !important;
+        color: #7a879e;
+      }
+      .crumb .i {
+        width: 14px;
+      }
+      .crumb b {
+        color: #263551;
+        font-weight: 500;
+      }
+      .sep {
+        height: 20px;
+        border-left: 1px solid #e2e8f0;
+      }
+      .demo {
+        background: #eef3fc;
+        color: #637598;
+        font-size: 12px;
+        border-radius: 6px;
+        padding: 4px 9px;
+        gap: 6px;
+      }
+      .demo .i {
+        width: 14px;
+        height: 14px;
+      }
+      .device {
+        font-size: 13px;
+      }
+      .device .i:last-child {
+        width: 14px;
+      }
+      .person {
+        height: 33px;
+        width: 33px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #c6deff, #dfedff);
+        color: #2559cf;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      main {
+        max-width: 1750px;
+        margin: auto;
+        padding: 26px var(--gap) 30px;
+      }
+      h1 {
+        font-size: 25px;
+        letter-spacing: -0.6px;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 650;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .title {
+        margin-bottom: 20px;
+      }
+      .title .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+        height: 40px;
+      }
+      .banner {
+        isolation: isolate;
+        position: relative;
+        border: 1px solid #dce6fa;
+        background: linear-gradient(105deg, #fafdff, #edf6ff 49%, #cae2ff);
+        border-radius: 14px;
+        overflow: hidden;
+        display: flex;
+        align-items: stretch;
+        height: 138px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 5px #18387203;
+      }
+      .art {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 56%;
+        z-index: -1;
+        mask-image: linear-gradient(90deg, transparent, #000 40%);
+      }
+      .art svg {
+        height: 100%;
+        width: 100%;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(100px, 1fr));
+        width: 57%;
+        max-width: 800px;
+        margin-left: 5px;
+      }
+      .stat {
+        position: relative;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+        padding-left: clamp(17px, 2.1vw, 40px);
+        text-align: left;
+      }
+      .stat + .stat:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 29%;
+        height: 42%;
+        border-left: 1px solid #dce6f5;
+      }
+      .stat span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #50627f;
+      }
+      .stat .i {
+        stroke-width: 2;
+        color: var(--tone);
+      }
+      .stat strong {
+        font-size: 34px;
+        font-weight: 630;
+        line-height: 1.1;
+        letter-spacing: -1.3px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat:hover,
+      .stat[aria-pressed="true"] {
+        color: var(--tone);
+      }
+      .stat[aria-pressed="true"]:after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: clamp(17px, 2.1vw, 40px);
+        height: 3px;
+        width: 31px;
+        border-radius: 3px;
+        background: var(--tone);
+      }
+      .panel {
+        background: white;
+        border-radius: 13px;
+        border: 1px solid var(--line);
+        box-shadow: 0 3px 8px #263c6703;
+        overflow: hidden;
+      }
+      .tools {
+        padding: 17px 20px;
+        gap: 10px;
+      }
+      .search {
+        position: relative;
+        width: clamp(230px, 21vw, 355px);
+      }
+      .search input {
+        width: 100%;
+        padding-left: 38px !important;
+        padding-right: 32px !important;
+      }
+      .search .i {
+        position: absolute;
+        left: 12px;
+        top: 10px;
+        color: #8391a8;
+      }
+      kbd {
+        font: 12px Consolas;
+        border: 1px solid #e0e6f1;
+        color: #8190a7;
+        background: #f9fbfe;
+        padding: 1px 5px;
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        pointer-events: none;
+        border-radius: 4px;
+      }
+      .tools select {
+        min-width: 120px;
+        max-width: 190px;
+      }
+      .segment {
+        display: flex;
+        gap: 3px;
+        background: #f1f4f9;
+        padding: 3px;
+        border-radius: 8px;
+      }
+      .segment button {
+        height: 31px;
+        padding: 0 10px;
+        border-radius: 6px;
+        color: #7888a4;
+        font-size: 13px;
+      }
+      .segment button.active {
+        background: white;
+        box-shadow: 0 1px 4px #263c6717;
+        color: var(--blue);
+      }
+      .segment .i {
+        width: 17px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      th {
+        font-weight: 500;
+        color: #687892;
+        background: #f7f9fc;
+        height: 43px;
+        font-size: 12.5px;
+        border-block: 1px solid #eaf0f6;
+      }
+      td,
+      th {
+        padding: 0 12px;
+      }
+      td {
+        height: 74px;
+        border-bottom: 1px solid #edf0f5;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 22px;
+        padding-right: 4px;
+        width: 42px;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+        padding-right: 21px;
+      }
+      tr:hover td {
+        background: #fbfcff;
+      }
+      tr.selected td {
+        background: #f5f9ff;
+      }
+      .entry {
+        justify-content: flex-start;
+        text-align: left;
+        gap: 12px;
+        max-width: 100%;
+      }
+      .entry:hover b {
+        color: var(--blue);
+      }
+      .entry b {
+        font-size: 14px;
+        display: block;
+        max-width: clamp(140px, 14vw, 285px);
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .entry small {
+        display: block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        letter-spacing: 0.4px;
+      }
+      .tile {
+        height: 37px;
+        width: 37px;
+        border-radius: 10px;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .tile .i {
+        width: 21px;
+        height: 21px;
+        stroke-width: 1.9;
+      }
+      .tag,
+      .status {
+        border-radius: 6px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 9px;
+        white-space: nowrap;
+        background: #f1f4f8;
+        color: #5b6c87;
+        max-width: 130px;
+        overflow: hidden;
+      }
+      .os,
+      .node {
+        gap: 7px;
+      }
+      .os svg {
+        width: 15px;
+        height: 15px;
+      }
+      .sub {
+        display: block;
+        font-size: 12px;
+        color: #8090aa;
+        margin-top: 4px;
+      }
+      .node .i {
+        width: 13px;
+        height: 13px;
+        color: #7a8eac;
+      }
+      .flag {
+        width: 19px;
+        height: 14px;
+        border-radius: 3px;
+        border: 1px solid #152d4c11;
+        overflow: hidden;
+      }
+      .status .dot {
+        width: 6px;
+        height: 6px;
+      }
+      .status .i {
+        width: 13px;
+        height: 13px;
+      }
+      .running {
+        color: #008b67;
+        background: #e6f9f2;
+      }
+      .locked {
+        color: #b26a0c;
+        background: #fff5e2;
+      }
+      .shared {
+        color: #724bd1;
+        background: #f2edff;
+      }
+      .actions {
+        justify-content: flex-end;
+        gap: 9px;
+      }
+      .actions .btn {
+        border-radius: 7px;
+        min-height: 32px;
+        height: 32px;
+        font-size: 12.5px;
+        padding: 0 12px;
+        gap: 6px;
+        box-shadow: none;
+      }
+      .actions .btn .i {
+        height: 14px;
+        width: 14px;
+        stroke-width: 2;
+      }
+      .actions .icon {
+        width: 25px;
+      }
+      .launch {
+        color: var(--blue);
+        background: #f2f6ff;
+        border-color: #dce8ff;
+      }
+      .launch:hover {
+        background: #e7efff;
+      }
+      .stop {
+        color: #465978;
+      }
+      .footer {
+        padding: 14px 21px;
+        color: #75849d;
+        font-size: 12px;
+      }
+      .footer .icon {
+        height: 28px;
+        width: 28px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .footer .page {
+        background: #edf3ff;
+        border-color: #d4e4ff;
+        color: var(--blue);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(294px, 1fr));
+        gap: 16px;
+        padding: 0 20px;
+      }
+      .card {
+        padding: 19px;
+        border-radius: 11px;
+        border: 1px solid var(--line);
+        background: white;
+        min-width: 0;
+      }
+      .cardline {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 15px;
+      }
+      .padded {
+        padding: 24px;
+      }
+      .chunk + .chunk {
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+        margin-top: 20px;
+      }
+      .chunk p,
+      .help {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 6px;
+        line-height: 1.8;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 70px 10px;
+      }
+      .empty .i {
+        display: block;
+        margin: 0 auto 12px;
+        width: 32px;
+        height: 32px;
+      }
+      .notice {
+        background: #eff5ff;
+        color: #42649d;
+        border-radius: 9px;
+        padding: 12px 15px;
+        font-size: 13px;
+        line-height: 1.8;
+      }
+      .warn {
+        background: #fff7e9;
+        color: #94621a;
+      }
+      .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+        min-width: 0;
+      }
+      .field > * {
+        width: 100%;
+      }
+      .full {
+        grid-column: 1/-1;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13px;
+      }
+      pre {
+        font-size: 13px;
+        background: #111e36;
+        color: #c6e3ff;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 16px;
+        border-radius: 9px;
+        line-height: 1.75;
+        margin: 0;
+      }
+      dialog {
+        border: 0;
+        color: var(--ink);
+        border-radius: 16px;
+        padding: 0;
+        width: min(460px, 94vw);
+        box-shadow: 0 20px 100px #0d214a30;
+        max-height: 94dvh;
+      }
+      dialog::backdrop,
+      .mask {
+        background: #0a1d4352;
+        backdrop-filter: blur(2px);
+      }
+      dialog.drawer {
+        height: 100dvh;
+        max-height: 100dvh;
+        width: min(510px, 100vw);
+        margin: 0 0 0 auto;
+        border-radius: 17px 0 0 17px;
+      }
+      .dialogBody {
+        padding: 23px 25px;
+      }
+      .dialogBody h2 {
+        overflow-wrap: anywhere;
+      }
+      .dialogBody .tile + b {
+        overflow-wrap: anywhere;
+      }
+      .dialogBody .tag {
+        flex: none;
+      }
+      .card .tag {
+        max-width: 26%;
+        white-space: nowrap;
+      }
+      .card .entry {
+        min-width: 0;
+      }
+      .card .entry > span:last-child {
+        min-width: 0;
+      }
+      .card .entry b {
+        max-width: 100%;
+      }
+      #modal .dialogTop button:focus-visible {
+        outline-offset: 0;
+      }
+      .dialogTop,
+      .dialogFoot {
+        padding: 17px 25px;
+        border-bottom: 1px solid var(--line);
+        background: white;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      .dialogFoot {
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+        justify-content: flex-end;
+        bottom: 0;
+      }
+      dialog form {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+      }
+      dialog form .dialogBody {
+        flex: 1;
+      }
+      dialog .segment button {
+        flex: 1;
+      }
+      .listline {
+        padding: 15px 0;
+        border-bottom: 1px solid #edf1f7;
+        gap: 12px;
+        min-width: 0;
+      }
+      .listline:last-child {
+        border-bottom: 0;
+      }
+      .listline b {
+        overflow-wrap: anywhere;
+      }
+      .pick {
+        padding: 13px;
+        border-radius: 8px;
+        text-align: left;
+        justify-content: flex-start;
+        white-space: normal;
+        border: 1px solid var(--line);
+      }
+      .pick:hover,
+      .pick.chosen {
+        border-color: #a5c1ff;
+        background: #f2f6ff;
+      }
+      #toast {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 11px 20px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: white;
+        box-shadow: 0 6px 25px #142e5825;
+        z-index: 50;
+        font-size: 13px;
+        max-width: 90vw;
+        width: max-content;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .mask {
+        position: fixed;
+        inset: 0;
+        z-index: 19;
+      }
+      .mobile {
+        display: none;
+      }
+      #err {
+        color: #bb4141;
+        font-size: 13px;
+      }
+      @media (min-width: 1100px) {
+        body.fold {
+          --side: 76px;
+        }
+        .fold aside {
+          padding-inline: 11px;
+        }
+        .fold aside span,
+        .fold aside small,
+        .fold .navlabel,
+        .fold .server {
+          display: none;
+        }
+        .fold nav button,
+        .fold .brand,
+        .fold .sidebtn {
+          justify-content: center;
+          padding: 0;
+        }
+        .fold nav section {
+          margin-bottom: 20px;
+        }
+      }
+      @media (max-width: 1300px) {
+        :root {
+          --side: 194px;
+          --gap: 23px;
+        }
+        td,
+        th {
+          padding: 0 9px;
+        }
+        .stats {
+          width: 59%;
+        }
+        .stat {
+          padding-left: 19px;
+        }
+        .tile {
+          width: 34px;
+          height: 34px;
+        }
+        .entry {
+          gap: 9px;
+        }
+        .actions {
+          gap: 5px;
+        }
+        .tools {
+          padding: 15px 17px;
+        }
+        .brand {
+          padding-left: 6px;
+        }
+        .brand small {
+          font-size: 8px;
+        }
+        .tag {
+          padding: 3px 6px;
+        }
+      }
+      @media (max-width: 1099px) {
+        :root {
+          --side: 0px;
+          --gap: 20px;
+        }
+        aside {
+          transform: translateX(-100%);
+          width: 216px;
+          transition: transform 0.2s;
+        }
+        body.open aside {
+          transform: translateX(0);
+        }
+        .mobile {
+          display: inline-flex;
+        }
+        .stats {
+          width: 61%;
+        }
+      }
+      @media (max-width: 950px) {
+        .colgroup {
+          display: none;
+        }
+        .stats {
+          width: 68%;
+        }
+        .tools select {
+          min-width: 105px;
+          max-width: 140px;
+        }
+        .art {
+          width: 47%;
+        }
+        .banner {
+          height: 122px;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .stat {
+          padding-left: 13px;
+        }
+        .stat span {
+          gap: 5px;
+        }
+        .deskonly {
+          display: none;
+        }
+      }
+      @media (max-width: 760px) {
+        :root {
+          --gap: 14px;
+        }
+        .banner {
+          height: 113px;
+          margin-bottom: 14px;
+        }
+        .art {
+          width: 100%;
+          opacity: 0.21;
+        }
+        .stats {
+          width: 100%;
+          grid-template-columns: repeat(4, 1fr);
+          margin: 0;
+        }
+        .stat {
+          padding: 0;
+          align-items: center;
+        }
+        .stat span {
+          font-size: 12px;
+        }
+        .stat strong {
+          font-size: 26px;
+        }
+        .stat .i {
+          display: none;
+        }
+        .stat[aria-pressed="true"]:after {
+          left: calc(50% - 15px);
+        }
+        header {
+          height: 56px;
+        }
+        header .row {
+          gap: 8px;
+        }
+        .crumb,
+        .sep,
+        .hideSmall {
+          display: none;
+        }
+        .title {
+          margin-bottom: 15px;
+        }
+        .title .btn {
+          padding: 6px 10px;
+          font-size: 13px;
+          height: 36px;
+        }
+        .title h1 {
+          font-size: 21px;
+        }
+        main {
+          padding-top: 18px;
+        }
+        .tools {
+          padding: 13px;
+          gap: 8px;
+        }
+        .search {
+          width: 100%;
+        }
+        .tools select {
+          max-width: 135px;
+          min-width: 0;
+          flex: 1;
+        }
+        .cards {
+          padding: 0 12px;
+          grid-template-columns: 1fr;
+          gap: 11px;
+        }
+        .card {
+          padding: 15px;
+        }
+        .padded {
+          padding: 17px;
+        }
+        .dialogBody,
+        .dialogTop,
+        .dialogFoot {
+          padding: 17px;
+        }
+        .fields {
+          gap: 12px;
+        }
+        .content-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .listline {
+          flex-wrap: wrap;
+        }
+        .entry b {
+          max-width: 42vw;
+        }
+        .footer {
+          padding: 12px;
+        }
+        .tools .segment {
+          display: none;
+        }
+        .device {
+          font-size: 12px;
+        }
+        .row.wrap .btn {
+          white-space: normal;
+        }
+        .navlabel {
+          margin-top: 12px;
+        }
+        .brand {
+          height: 65px;
+        }
+      }
+      .listline .entry > span:last-child {
+        min-width: 0;
+      }
+      .listline .entry b {
+        max-width: min(100%, 260px);
+      }
+      @media (max-width: 760px) {
+        .listline:has(.entry) {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 9px;
+        }
+        .listline:has(.entry) > :last-child {
+          grid-column: 2;
+          grid-row: 1;
+          justify-self: end;
+        }
+        .listline:has(.entry) > :nth-child(3):not(:last-child) {
+          justify-self: end;
+          text-align: right;
+        }
+        .listline:has(.entry) > :nth-child(2) {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mask" hidden data-do="menu"></div>
+    <aside></aside>
+    <div class="shell">
+      <header class="row spread"></header>
+      <main></main>
+    </div>
+    <dialog id="modal"></dialog>
+    <dialog id="confirm"></dialog>
+    <div role="status" id="toast" hidden></div>
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => [...document.querySelectorAll(s)];
+      const esc = (x) =>
+        String(x ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const paths = {
+        layers: "M3 7l9-5 9 5-9 5z M3 12l9 5 9-5M3 17l9 5 9-5",
+        folder:
+          "M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 10h18",
+        globe:
+          "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20",
+        db: "M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0",
+        bot: "M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2M12 7V3H9M8 12v2m8-2v2M1 12v3m22-3v3",
+        log: "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2",
+        settings:
+          "M10 2h4l.7 2.4 2.1 1.2 2.6-.5 2 3.5L20 10.5v3l1.4 1.9-2 3.5-2.6-.5-2.1 1.2L14 22h-4l-.7-2.4-2.1-1.2-2.6.5-2-3.5L4 13.5v-3L2.6 8.6l2-3.5 2.6.5L9.3 4.4z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
+        panel: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16",
+        device:
+          "M4 3.5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2v-10q0-2 2-2 M12 18v3m-5 0h10",
+        lock: "M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M7 10V7a5 5 0 0 1 10 0v3M12 14v3",
+        unlock:
+          "M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2M7 10V7a5 5 0 0 1 10 0M12 14v3",
+        users:
+          "M16 21v-2q0-5-7-5t-7 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q5 3 0 6m1 5q4 1 4 6",
+        right: "M9 6l6 6-6 6",
+        left: "M15 6l-6 6 6 6",
+        down: "M6 9l6 6 6-6",
+        up: "M6 15l6-6 6 6",
+        plus: "M12 4v16M4 12h16",
+        close: "M6 6l12 12M6 18L18 6",
+        check: "M4 12l5 5L20 6",
+        upload: "M12 15V3M7 8l5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5",
+        search: "M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5",
+        refresh:
+          "M20 10a8.5 8.5 0 0 0-15-4l-2 3m0-6v6h6M4 14a8.5 8.5 0 0 0 15 4l2-3m0 6v-6h-6",
+        list: "M8 5h13M8 12h13M8 19h13M3 5h.7m-.7 7h.7M3 19h.7",
+        grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+        play: "M6 4q0-1 1-.5l13 8q1 .5 0 1l-13 8q-1 .5-1-.5z",
+        stop: "M5 5h14v14H5z",
+        more: "M5 12h.01M12 12h.01M19 12h.01",
+        circle: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 12h6",
+        cloud: "M7 19a5 5 0 1 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1-2 8z",
+        activity: "M2 12h5l3-9 4 18 3-9h5",
+        flask: "M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 13h8",
+        bag: "M4 7h16l1 13H3zM8 10V6a4 4 0 1 1 8 0v4",
+        code: "M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16",
+        box: "M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 5l9 5",
+        pen: "M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4",
+        image: "M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.01",
+        chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+        sort: "M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4",
+        copy: "M9 9h12v12H9zM5 15H3V3h12v2",
+        shield: "M12 2L3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6",
+      };
+      const icon = (n) =>
+        `<svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="${paths[n]}" ${n === "more" ? 'style="stroke-width:3.6"' : ""}/></svg>`;
+      const logo = `<svg viewBox="0 0 42 44" aria-hidden="true"><path fill="#3984ff" d="M2 12 21 1l19 11-19 11z"/><path fill="#9af2ff" d="M2 12 21 1l8 5-19 11z"/><path fill="#5ecbff" d="m2 12 8 5v20l-8-5z"/><path fill="#3479ff" d="M14 19v20l7 4V23z"/><path fill="#2253ed" d="M21 23v20l19-11V12z"/><path fill="#65cfff" d="M25 25v10l10-6V19z"/></svg>`;
+      const art = `<svg viewBox="0 0 680 156" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2=".15" y2="1"><stop stop-color="#b5d5ff"/><stop offset=".73" stop-color="#f7fbff"/></linearGradient>
+<linearGradient id="ice" x2=".8" y2="1"><stop stop-color="#fcffff"/><stop offset=".45" stop-color="#c8e4ff"/><stop offset="1" stop-color="#92beff"/></linearGradient>
+<linearGradient id="face" x2=".5" y2="1"><stop stop-color="#7eaaf4"/><stop offset="1" stop-color="#386be5"/></linearGradient>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#e1edff" stop-opacity="0"/><stop offset="1" stop-color="#e1eeff" stop-opacity=".56"/></linearGradient>
+<pattern id="mesh" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#fff" stroke-opacity=".45"/></pattern>
+<g id="point"><circle r="13" fill="#3077ff" opacity=".14"/><circle r="8" fill="#347af5" stroke="white" stroke-width="2"/><circle r="3" fill="white"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h680v156H0z"/><path fill="url(#mesh)" d="M0 0h680v156H0z"/>
+<path fill="#fff" opacity=".57" d="M190 69l170-12-44 8 137-3-77 9zm327-20 163-16v7z"/>
+<path fill="#c2ddff" d="M0 104l105-23 59 9 64-25 46 11 33-14 89 28 158-23 35 9 55-29 36 12v97H0z"/>
+<path fill="#a5cafd" d="M88 143l134-54 54 25 99-42 51 21 96-47 40 27 32-6 68 35 18 1v53H0z"/>
+<path fill="url(#ice)" d="M87 156l87-40 40-5 78-52 38 13 46-13 28 3 61-40 32 25 20 6 72 61 91 42z"/>
+<path fill="#f8fdff" d="M182 131l78-49 32-23-18 21-16 6-8 12-9-3zm119-23 75-49 28 3 61-40-35 40-10 1-18 17 1-11-28 10-6-4zm64 12 70-54-25 35-14-5z"/>
+<path fill="#89b6f7" d="M292 59l33 14 36 30-40-11-9-12-13-2-16 27 7-32-16 7zM465 22l-18 41-19 17 6-14-39 34 41-43z"/>
+<path fill="url(#face)" d="M465 22l32 25 20 6 72 61-61-15-24 16-48-40 13 3-10-22z"/>
+<path fill="#c9e5ff" d="M465 22l32 25 20 6 19 17-27-14-4 6-17-16-1 8z"/>
+<path fill="#477ae5" d="M465 22l13 35-9-16 6 42-16-27zM491 54l37 45-15-7zM376 59l-4 14-22 12 31-8 23-15z"/>
+<path fill="#77a5f8" d="M465 22l-6 34-34 42 17-29zM450 84l-52 53 88-22zM303 90l-40 46 29-9z"/>
+<path fill="#f5fbff" d="M450 69l-19 48 30-34 15 19-17-30-2-16z"/>
+<path fill="#6799f2" d="M27 156l169-40 61 18 49-34 30-7 20 15 17-7 47 25 41-43 24 16 28-8 55 21 62-38 50 5v77z"/>
+<path fill="#3b75ee" d="M282 156l54-63 7 24 30-16 45 26 43-44-7 38 59-30 60 21 50-42 57 21v65z"/>
+<path fill="#bcdcff" d="M123 156l80-30 45 13 58-39 30-7-35 27-14-1-37 37zm201 0 49-55-15 33 20-8 29 10 54-53-17 40-28 33z"/>
+<path fill="url(#mist)" d="M0 100h680v56H0z"/>
+<path fill="#669af5" d="M355 156l165-48 43 11 58-47 59 12v72z"/>
+<path fill="#326de7" d="M460 156l44-23 37-9 60-44 31-5 48-28v109z"/>
+<path fill="#92c0ff" d="M506 156l27-30 68-46 31-5 48-28-25 24-21 9-15 19-14-3z"/>
+<path fill="#215ce1" d="M540 156l75-38 20-18 45-16v72z"/>
+<g fill="none" stroke="#fff" stroke-width=".9" opacity=".75"><path d="M457 156l60-27 54-5 62-37 47-15m-160 84 74-31 40 1 46-26m-110 56 69-12 41-15M380 156l79-52 55 5 57 15m23 1 7-45 33 46 5 18 41-44M306 100l30-7 22 41 50 2 51-32 6-82 49 87 3 20 16-3"/></g>
+<path d="M80 130Q178 24 293 60Q377 -14 466 25Q563 3 623 75Q666 25 722 28" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/>
+<use href="#point" x="293" y="60"/><use href="#point" x="466" y="25"/><use href="#point" x="623" y="75"/>
+</svg>`;
+      const flags = {
+        JP: '<circle cx="12" cy="8" r="5" fill="#de2440"/>',
+        US: '<path stroke="#e14759" stroke-width="1.5" d="M0 1h24M0 4h24M0 7h24M0 10h24M0 13h24M0 16h24"/><path fill="#38579e" d="M0 0h11v9H0z"/><path stroke="#fff" stroke-dasharray="1 2" d="M2 2h8M2 4h8M2 6h8"/>',
+        SG: '<path fill="#f34c56" d="M0 0h24v8H0z"/><circle cx="5" cy="4" r="3" fill="white"/><circle cx="6.3" cy="4" r="2.6" fill="#f34c56"/>',
+        DE: '<path d="M0 0h24v6H0z"/><path fill="#e54341" d="M0 6h24v5H0z"/><path fill="#ffcd42" d="M0 11h24v5H0z"/>',
+        FR: '<path fill="#265bc6" d="M0 0h8v16H0z"/><path fill="#ec4756" d="M16 0h8v16h-8z"/>',
+      };
+      const flag = (cc) =>
+        `<svg class="flag" viewBox="0 0 24 16" preserveAspectRatio="none"><path fill="white" d="M0 0h24v16H0z"/>${flags[cc] || ""}</svg>`;
+      const osIcon = (os) =>
+        os.startsWith("Windows")
+          ? '<svg viewBox="0 0 18 18" fill="#4190ef"><path d="M1 1h7.3v7.3H1zM9.7 1H17v7.3H9.7zM1 9.7h7.3V17H1zM9.7 9.7H17V17H9.7z"/></svg>'
+          : os.startsWith("mac")
+            ? '<svg viewBox="0 0 18 20" fill="#404b60"><path d="M10 4.5Q10 1 14 0q0 3.6-4 4.5M16.5 7q-3.6 4 .5 7c-3.7 9-5.3 4-8 4-2.6 0-4.2 5-7.6-4C-1 6 4 3 8.5 5.4c3 .2 4.3-2.3 8 1.6"/></svg>'
+            : icon("code");
+
+      const people = [
+        ["林舟", "办公电脑"],
+        ["苏禾", "MacBook Pro"],
+        ["陈屿", "家用电脑"],
+        ["AI 助手", "自动化服务"],
+      ];
+      const osList = ["Windows 11", "macOS 15", "Windows 10", "Ubuntu 24.04"];
+      const locales = [
+        "简体中文",
+        "English (US)",
+        "日本語",
+        "Deutsch",
+        "Français",
+      ];
+      const zones = [
+        "Asia/Shanghai",
+        "Asia/Tokyo",
+        "America/Los_Angeles",
+        "Asia/Singapore",
+        "Europe/Berlin",
+        "Europe/Paris",
+      ];
+      const resolutions = [
+        "1920 × 1080",
+        "1440 × 900",
+        "1536 × 864",
+        "2560 × 1440",
+      ];
+      const colors = [
+        "#286af5",
+        "#8357e3",
+        "#059780",
+        "#e28224",
+        "#427bd0",
+        "#da5c87",
+        "#65768a",
+        "#5465de",
+      ];
+      const glyphs = [
+        "bag",
+        "code",
+        "image",
+        "chart",
+        "globe",
+        "box",
+        "pen",
+        "layers",
+      ];
+      const groups = ["跨境业务", "产品研发", "内容运营", "个人空间"];
+      const seedNodes = [
+        ["东京", "JP", "203.0.113.28", 42],
+        ["洛杉矶", "US", "198.51.100.16", 138],
+        ["新加坡", "SG", "192.0.2.56", 58],
+        ["法兰克福", "DE", "203.0.113.75", 161],
+        ["巴黎", "FR", "198.51.100.42", 153],
+        ["大阪", "JP", "192.0.2.92", 50],
+      ];
+      const dataParts = [
+        "浏览器配置与指纹偏好",
+        "Cookie 与站点数据",
+        "扩展与本地存储",
+        "书签与历史记录",
+        "标签页与窗口",
+        "出口节点与域名规则",
+      ];
+      const idOf = (n) => "IP-" + String(n).padStart(3, "0");
+      const now = () => Date.now();
+      function seed() {
+        const names = [
+          "东京旗舰店",
+          "研发测试环境",
+          "东南亚内容组",
+          "欧洲数据分析",
+          "北美独立站",
+          "日本站备份",
+          "设计素材库",
+          "个人工作区",
+        ];
+        const profiles = names.map((name, i) => {
+          const node = [0, 1, 2, 3, 1, 5, 4, -1][i];
+          const at = now() - [3, 8, 16, 24, 40, 61, 87, 142][i] * 60000;
+          const person = [0, 1, -1, 0, -1, 2, -1, -1][i];
+          return {
+            id: idOf(i + 1),
+            name,
+            group: groups[[0, 1, 2, 1, 0, 0, 2, 3][i]],
+            node,
+            os: osList[[0, 1, 0, 2, 1, 0, 1, 0][i]],
+            locale: locales[0],
+            zone: zones[node === 5 ? 1 : node + 1],
+            size: resolutions[i % 3],
+            sessions: person < 0 ? [] : [{ person, at }],
+            shared: false,
+            rev: 18 - i,
+            mb: 319 + i * 81,
+            at,
+            created: i,
+          };
+        });
+        return {
+          profiles,
+          groups: [...groups],
+          next: 9,
+          nodes: seedNodes.map(([city, cc, ip, delay]) => ({
+            city,
+            cc,
+            ip,
+            delay,
+          })),
+          server: "https://sync.iceport.example",
+          online: true,
+          ai: true,
+          logs: profiles
+            .filter((p) => p.sessions.length)
+            .map((p) => ({
+              at: p.at,
+              person: p.sessions[0].person,
+              action: "启动并独占分区",
+              name: p.name,
+            })),
+        };
+      }
+      const KEY = "iceport.preview.3";
+      let memory = false;
+      function read() {
+        try {
+          return JSON.parse(localStorage.getItem(KEY));
+        } catch {
+          memory = true;
+          return null;
+        }
+      }
+      function write() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(db));
+        } catch {
+          memory = true;
+        }
+      }
+      let db = read() || seed(),
+        me = 0,
+        view = "home",
+        layout = "list",
+        filter = "all",
+        query = "",
+        group = "",
+        route = "",
+        page = 1,
+        order = 0,
+        selected = new Set(),
+        timer;
+      write();
+      const modal = $("#modal"),
+        confirmBox = $("#confirm");
+      const profile = (id) => db.profiles.find((p) => p.id === id);
+      const device = (i) => people[i].join(" · ");
+      const owned = (p, i = me) => p.sessions.some((s) => s.person === i);
+      const state = (p) =>
+        owned(p)
+          ? "running"
+          : !p.sessions.length
+            ? "idle"
+            : p.shared
+              ? "shared"
+              : "locked";
+      const labels = {
+        running: "运行中",
+        idle: "空闲",
+        locked: "已锁定",
+        shared: "共享中",
+      };
+      const prettyTime = (t) =>
+        new Date(t).toLocaleString("zh-CN", {
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+      const ago = (t) => {
+        const m = Math.floor((now() - t) / 60000);
+        return m < 1
+          ? "刚刚"
+          : m < 60
+            ? m + " 分钟前"
+            : m < 1440
+              ? Math.floor(m / 60) + " 小时前"
+              : prettyTime(t);
+      };
+      const mb = (n) => (n < 1024 ? n + " MB" : (n / 1024).toFixed(2) + " GB");
+      const volume = () => db.profiles.reduce((sum, p) => sum + p.mb, 0);
+      const titleNode = (n) =>
+        n.city +
+        " · " +
+        n.cc +
+        "-" +
+        String(db.nodes.indexOf(n) + 1).padStart(2, "0");
+      const btn = (cmd, text = "", sym = "", cls = "btn", id = "", tip = "") =>
+        `<button type="button" class="${cls}" data-do="${cmd}" data-id="${esc(id)}" ${tip ? `title="${esc(tip)}" aria-label="${esc(tip)}"` : ""}>${sym ? icon(sym) : ""}${esc(text)}</button>`;
+      const options = (arr, value) =>
+        arr
+          .map((x) => {
+            const [k, label] = Array.isArray(x) ? x : [x, x];
+            return `<option value="${esc(k)}" ${String(k) === String(value) ? "selected" : ""}>${esc(label)}</option>`;
+          })
+          .join("");
+      const select = (name, items, value, label) =>
+        `<select name="${name}" aria-label="${label}">${options(items, value)}</select>`;
+      const field = (text, body, full = "") =>
+        `<label class="field ${full}">${esc(text)}${body}</label>`;
+      const input = (name, value = "", placeholder = "") =>
+        `<input required name="${name}" value="${esc(value)}" placeholder="${esc(placeholder)}" maxlength="36">`;
+      const heading = (name, extra = "") =>
+        `<div class="row spread title"><h1>${name}</h1><div class="row">${extra}</div></div>`;
+      const line = (left, right) =>
+        `<div class="row spread listline"><div class="grow">${left}</div>${right}</div>`;
+      const panel = (title, body) =>
+        `<section class="panel padded"><h2 style="margin-bottom:15px">${title}</h2>${body}</section>`;
+      const empty = (text) =>
+        `<div class="empty">${icon("layers")}${text}</div>`;
+      function notify(text) {
+        const t = $("#toast");
+        clearTimeout(timer);
+        t.textContent = text;
+        t.hidden = false;
+        timer = setTimeout(() => (t.hidden = true), 3300);
+      }
+      function record(action, name = "", person = me) {
+        db.logs.unshift({ action, name, person, at: now() });
+        db.logs.length = Math.min(db.logs.length, 120);
+      }
+      // All controls use the same simulated server. Web Locks serializes local tabs when available.
+      async function change(fn) {
+        const work = () => {
+          db = read() || db;
+          const before = structuredClone(db);
+          try {
+            const result = fn();
+            write();
+            return result;
+          } catch (e) {
+            db = before;
+            throw e;
+          }
+        };
+        return navigator.locks ? navigator.locks.request(KEY, work) : work();
+      }
+      const menu = [
+        ["home", "分区管理", "layers"],
+        ["groups", "分组管理", "folder"],
+        ["nodes", "出口节点", "globe"],
+        ["data", "数据中心", "db"],
+        ["locks", "设备与锁", "lock"],
+        ["ai", "AI 控制台", "bot"],
+        ["logs", "操作日志", "log"],
+        ["settings", "系统设置", "settings"],
+      ];
+      function chromeUI() {
+        const name = menu.find((m) => m[0] === view)[1];
+        document.title = "IcePort · " + name;
+        const nav = ([key, title, sym]) =>
+          `<button class="${key === view ? "on " : ""}${key === "settings" ? "sidebtn" : ""}" title="${title}" data-do="nav" data-id="${key}">${icon(sym)}<span>${title}</span>${key === "locks" ? `<span class="badge">${db.profiles.filter((p) => state(p) === "locked").length}</span>` : ""}</button>`;
+        $("aside").innerHTML =
+          `<button class="brand" data-do="nav" data-id="home">${logo}<span>IcePort</span><small>STUDIO</small></button><nav>${[
+            ["工作空间", 0, 3],
+            ["数据与协作", 3, 5],
+            ["开发工具", 5, 7],
+          ]
+            .map(
+              ([t, a, b]) =>
+                `<section><div class="navlabel">${t}</div>${menu.slice(a, b).map(nav).join("")}</section>`,
+            )
+            .join(
+              "",
+            )}</nav><div class="bottom"><button class="server" data-do="nav" data-id="data"><div class="row"><span class="dot ${db.online ? "good" : "bad"}"></span><span>${db.online ? "同步服务在线" : "同步已暂停"}</span></div><div class="line"><div style="width:${Math.min(100, volume() / 204.8)}%"></div></div><small>${mb(volume())} &nbsp; / &nbsp;20 GB</small></button>${nav(menu[7])}</div>`;
+        $("header").innerHTML =
+          `<div class="row">${btn("menu", "", "panel", "icon", "", "展开或收起导航")}<div class="row crumb"><span class="sep"></span>极昼工作区 ${icon("right")}<b>${name}</b></div></div><div class="row">${btn("help", "交互演示", "flask", "demo")}<span class="sep"></span><button class="device" data-do="device" title="切换演示身份">${icon("device")}${device(me)}${icon("down")}</button>${btn("device", people[me][0][0], "", "person", "", "切换演示身份")}</div>`;
+      }
+      function stats() {
+        const counts = {
+          all: db.profiles.length,
+          running: 0,
+          locked: 0,
+          idle: 0,
+        };
+        for (const p of db.profiles) {
+          const k = state(p);
+          counts[k === "shared" ? "running" : k]++;
+        }
+        return [
+          ["all", "全部分区", "layers", "#2964f6"],
+          ["running", "运行中", "activity", "#07a77b"],
+          ["locked", "他人锁定", "lock", "#e79a21"],
+          ["idle", "空闲", "circle", "#7788a0"],
+        ]
+          .map(
+            ([k, label, sym, tone]) =>
+              `<button class="stat" aria-pressed="${filter === k}" data-do="filter" data-id="${k}" style="--tone:${tone}"><span>${icon(sym)}${label}</span><strong>${counts[k]}</strong></button>`,
+          )
+          .join("");
+      }
+      function tile(p) {
+        const i = p.created % 8,
+          c = colors[i];
+        return `<span class="tile" style="background:${c}18;color:${c}">${icon(glyphs[i])}</span>`;
+      }
+      const entry = (p) =>
+        `<button class="entry" data-do="detail" data-id="${p.id}">${tile(p)}<span><b>${esc(p.name)}</b><small>${p.id}</small></span></button>`;
+      const tag = (p) => {
+        const c =
+          colors[db.groups.indexOf(p.group) % colors.length] || "#60748a";
+        return `<span class="tag" style="color:${c};background:${c}10">${esc(p.group)}</span>`;
+      };
+      const environment = (p) =>
+        `<div class="row os">${osIcon(p.os)}${esc(p.os)}</div><small class="sub">Chromium</small>`;
+      function nodeLabel(p) {
+        const n = db.nodes[p.node];
+        return n
+          ? `<div class="row node">${flag(n.cc)}${esc(titleNode(n))} ${icon("lock")}</div><span class="sub mono">${esc(n.ip)}</span>`
+          : `<div class="row node">${icon("globe")}本地网络</div><small class="sub">未绑定</small>`;
+      }
+      function status(p) {
+        const k = state(p),
+          names = p.sessions.map((s) => people[s.person][0]).join("、");
+        return `<span class="status ${k}">${k === "locked" ? icon("lock") : '<i class="dot"></i>'}${labels[k]}</span><span class="sub">${p.shared ? "共享 · " : ""}${names || (db.online ? "已同步" : "等待同步")}</span>`;
+      }
+      const actions = (p) =>
+        `<div class="row actions">${state(p) === "locked" ? btn("detail", "查看", "lock", "btn", p.id) : owned(p) ? btn("stop", "停止", "stop", "btn stop", p.id) : btn("start", "启动", "play", "btn launch", p.id)}${btn("detail", "", "more", "icon", p.id, "管理 " + p.name)}</div>`;
+      const checkbox = (p) =>
+        `<input type="checkbox" data-select="${p.id}" aria-label="选择 ${esc(p.name)}" ${selected.has(p.id) ? "checked" : ""}>`;
+      function home() {
+        return (
+          heading(
+            "分区管理",
+            btn("import", "导入", "upload") +
+              btn("new", "新建分区", "plus", "btn primary"),
+          ) +
+          `<section class="banner"><div class="art">${art}</div><div class="stats">${stats()}</div></section>
+<section class="panel"><div class="row tools"><label class="search">${icon("search")}<input id="search" aria-label="搜索分区" placeholder="搜索名称、编号或 IP" value="${esc(query)}"><kbd>/</kbd></label>
+${select("groupFilter", [["", "全部分组"], ...db.groups], group, "分组筛选")}${select("routeFilter", [["", "全部出口"], ["-1", "本地网络"], ...db.nodes.map((n, i) => [i, titleNode(n)])], route, "出口筛选")}
+<div class="grow hideSmall"></div>${btn("refresh", "", "refresh", "icon", "", "刷新列表")}<span class="sep hideSmall"></span><div class="segment">${["list", "grid"].map((k) => btn("layout", "", k, k === layout ? "active" : "", k, k === "list" ? "列表视图" : "卡片视图")).join("")}</div></div><div id="results"></div></section>`
+        );
+      }
+      function results() {
+        const filtered = db.profiles.filter(
+          (p) =>
+            (filter === "all" ||
+              state(p) === filter ||
+              (filter === "running" && state(p) === "shared")) &&
+            (!group || group === p.group) &&
+            (!route || String(p.node) === route) &&
+            [p.name, p.id, db.nodes[p.node]?.ip]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.toLowerCase().trim()),
+        );
+        if (order)
+          filtered.sort((a, b) => order * a.name.localeCompare(b.name, "zh"));
+        const max = Math.max(1, Math.ceil(filtered.length / 10));
+        page = Math.min(max, Math.max(page, 1));
+        const slice = filtered.slice((page - 1) * 10, page * 10);
+        const all = `<input type="checkbox" aria-label="全选当前页" id="all" ${slice.length && slice.every((p) => selected.has(p.id)) ? "checked" : ""}>`;
+        const grid = layout === "grid" || innerWidth <= 760;
+        let html = selected.size
+          ? `<div class="row wrap notice" style="margin:0 15px 14px">已选 ${selected.size} 项 ${btn("batch", "调整分组", "", "link")}${btn("clear", "取消选择", "", "link")}</div>`
+          : "";
+        if (!slice.length)
+          html += empty(
+            "没有匹配的分区 &nbsp;" +
+              btn("resetFilter", "清除筛选", "", "link"),
+          );
+        else if (grid)
+          html += `<div class="cards">${slice.map((p) => `<div class="card"><div class="row spread">${checkbox(p)}${entry(p)}<div class="grow"></div>${tag(p)}</div><div class="row spread cardline"> <div>${environment(p)}</div><div>${nodeLabel(p)}</div></div><div class="row spread cardline"> <div>${status(p)}</div>${actions(p)}</div></div>`).join("")}</div>`;
+        else
+          html += `<div class="scroll"><table><thead><tr><th>${all}</th><th>${btn("sort", "分区名称", "", "", "", "按名称排序").replace("</button>", icon(order === 0 ? "sort" : order === 1 ? "up" : "down") + "</button>")}</th><th class="colgroup">分组</th><th>运行环境</th><th>出口节点 / IP</th><th>数据状态</th><th class="deskonly">最近使用</th><th>操作</th></tr></thead><tbody>${slice.map((p) => `<tr class="${selected.has(p.id) ? "selected" : ""}"><td>${checkbox(p)}</td><td>${entry(p)}</td><td class="colgroup">${tag(p)}</td><td>${environment(p)}</td><td>${nodeLabel(p)}</td><td>${status(p)}</td><td class="deskonly muted">${ago(p.at)}</td><td>${actions(p)}</td></tr>`).join("")}</tbody></table></div>`;
+        $("#results").innerHTML =
+          html +
+          `<div class="row spread footer">共 ${filtered.length} 个分区<div class="row">${btn("prev", "", "left", "icon", "", "上一页")}<span class="icon page row" style="justify-content:center">${page}</span> / ${max} ${btn("next", "", "right", "icon", "", "下一页")}</div></div>`;
+        $("[data-do=prev]").disabled = page === 1;
+        $("[data-do=next]").disabled = page === max;
+        if ($("#all"))
+          $("#all").indeterminate =
+            !$("#all").checked && slice.some((p) => selected.has(p.id));
+      }
+
+      function shellPage() {
+        switch (view) {
+          case "home":
+            return home();
+          case "groups":
+            return (
+              heading(
+                "分组管理",
+                btn("newGroup", "新建分组", "plus", "btn primary"),
+              ) +
+              `<div class="content-grid">${db.groups
+                .map((g, i) => {
+                  const ps = db.profiles.filter((p) => p.group === g);
+                  return panel(
+                    `<span class="row">${icon("folder")} ${esc(g)}</span>`,
+                    `<p>${ps.length} 个分区 · ${ps.filter((p) => p.sessions.length).length} 个使用中</p><div class="row spread cardline">${btn("rename", "重命名", "", "link", i)}${btn("showGroup", "查看分区", "right", "btn", i)}</div>`,
+                  );
+                })
+                .join("")}</div>`
+            );
+          case "nodes":
+            return (
+              heading(
+                "出口节点",
+                btn("newNode", "新增节点", "plus", "btn primary"),
+              ) +
+              `<div class="stack"><div class="notice">IceCore 出口预览 · 选择节点后，分区绑定该节点和预期 IP。演示不连接代理，也不检测真实公网 IP。</div><div class="content-grid">${db.nodes.map((n, i) => panel(`<span class="row">${flag(n.cc)}${esc(titleNode(n))}</span>`, `<div class="row spread"><b class="mono">${esc(n.ip)}</b><span class="good row">${icon("activity")}${n.delay} ms</span></div><div class="row spread cardline">${btn("showNode", db.profiles.filter((p) => p.node === i).length + " 个绑定分区", "", "link", i)}${btn("assign", "绑定分区", "lock", "btn", i)}</div>`)).join("")}</div></div>`
+            );
+          case "data":
+            return (
+              heading("数据中心", btn("server", "配置服务端", "settings")) +
+              `<div class="stack">${panel("全量存储", `<div class="row wrap spread"><div><b class="row"><span class="dot ${db.online ? "good" : "bad"}"></span>${db.online ? "模拟服务在线" : "同步已暂停"}</b><p class="help" style="overflow-wrap:anywhere">${esc(db.server)}</p></div><b>${mb(volume())} / 20 GB</b></div><div class="cardline row wrap">${dataParts.map((x) => `<span class="row muted">${icon("check")}${x}</span>`).join("")}</div><p class="help">每个分区独立保存，调用时整份加锁。下列版本、容量和存储项目均为模拟值，页面仅保留演示配置。</p>`)}${panel("分区数据", db.profiles.map((p) => line(entry(p), `<span class="muted">v${p.rev} · ${mb(p.mb)}</span><div>${status(p)}</div><div class="row">${state(p) === "locked" ? btn("detail", "查看占用", "lock", "btn", p.id) : owned(p) ? btn("stop", "保存并归还", "upload", "btn", p.id) : btn("start", "调用数据", "play", "btn launch", p.id)}</div>`)).join(""))}</div>`
+            );
+          case "locks":
+            return (
+              heading("设备与锁", btn("device", "切换身份", "device")) +
+              `<div class="stack"><div class="notice">当前身份为 ${device(me)}。启动后默认独占整份数据，停止后自动归还。管理员可在系统设置中解除占用或允许多人同时调用。</div>${panel(
+                "正在使用",
+                db.profiles
+                  .filter((p) => p.sessions.length)
+                  .map((p) =>
+                    line(
+                      entry(p),
+                      `<div class="grow">${p.sessions.map((s) => `<div>${device(s.person)} <small> · ${prettyTime(s.at)} 起</small></div>`).join("")}</div><span class="status ${p.shared ? "shared" : "locked"}">${p.shared ? "允许共享" : "独占"}</span>${btn("policy", "锁定设置", "settings", "btn", p.id)}`,
+                    ),
+                  )
+                  .join("") || empty("当前没有占用"),
+              )}</div>`
+            );
+          case "ai":
+            return aiPage();
+          case "logs":
+            return (
+              heading("操作日志") +
+              panel(
+                "最近操作",
+                db.logs
+                  .map((l) =>
+                    line(
+                      `<div class="row wrap">${icon(l.person === 3 ? "bot" : "device")}<b>${device(l.person)}</b><span>${esc(l.action)}</span><span class="blue">${esc(l.name)}</span></div>`,
+                      `<small>${prettyTime(l.at)}</small>`,
+                    ),
+                  )
+                  .join("") || empty("暂无操作"),
+              )
+            );
+          case "settings":
+            return (
+              heading("系统设置") +
+              `<div class="stack">${panel("工作区", line(`<b>同步服务</b><p class="help">${db.online ? "已启用模拟同步" : "暂停同步，禁止调用新数据"}</p>`, btn("server", "配置服务端", "db")) + line('<b>AI 操作权限</b><p class="help">允许模拟 API、MCP 和 CLI 查询、启动、停止及修改空闲分区。AI 无权解除他人占用。</p>', btn("toggleAI", db.ai ? "已开启 · 关闭" : "已关闭 · 开启", "bot")) + line('<b>恢复演示初始状态</b><p class="help">清除本页面保存的演示修改。</p>', btn("reset", "重置演示", "", "btn danger")))}
+${panel("分区锁定策略", `<div class="notice">每个新分区默认单人独占。修改单个分区的策略不会影响其他分区。</div>` + db.profiles.map((p) => line(entry(p), `<span class="muted">${p.shared ? "允许多人共享" : "单人独占"} · ${p.sessions.length} 人使用</span>${btn("policy", "管理锁定", "lock", "btn", p.id)}`)).join(""))}</div>`
+            );
+        }
+      }
+      function render() {
+        chromeUI();
+        $("main").innerHTML = shellPage();
+        if (view === "home") results();
+        if (view === "ai") requestPreview();
+      }
+      function resetFilters() {
+        query = group = route = "";
+        filter = "all";
+        page = 1;
+        selected.clear();
+      }
+      function navigate(next) {
+        view = next;
+        resetFilters();
+        render();
+        window.scrollTo(0, 0);
+      }
+      function show(title, body, submit = "", save = null, drawer = false) {
+        modal.className = drawer ? "drawer" : "";
+        modal.innerHTML = `<form><div class="row spread dialogTop"><h2>${esc(title)}</h2>${btn("close", "", "close", "icon", "", "关闭")}</div><div class="dialogBody stack">${body}<div id="err" role="alert"></div></div>${submit ? `<div class="row dialogFoot">${btn("close", "取消")}<button class="btn primary" type="submit">${submit}</button></div>` : ""}</form>`;
+        modal.querySelector("form").onsubmit = async (e) => {
+          e.preventDefault();
+          if (!save) return;
+          const form = e.currentTarget;
+          const submitButton = form.querySelector("[type=submit]");
+          submitButton.disabled = true;
+          try {
+            const data = Object.fromEntries(new FormData(form));
+            const msg = await change(() => save(data));
+            modal.close();
+            render();
+            notify(msg || "已保存");
+          } catch (error) {
+            $("#err").textContent = error.message;
+            submitButton.disabled = false;
+          }
+        };
+        if (!modal.open) modal.showModal();
+        modal.scrollTop = 0;
+        modal.querySelector("input[name=name]")?.focus();
+      }
+      function ask(title, body, fn) {
+        confirmBox.innerHTML = `<div class="dialogBody stack"><h2>${esc(title)}</h2><p class="help">${esc(body)}</p><div class="row" style="justify-content:flex-end">${btn("cancelConfirm", "取消")}<button class="btn primary" id="yes">确认</button></div></div>`;
+        $("#yes").onclick = async () => {
+          confirmBox.close();
+          try {
+            const msg = await change(fn);
+            modal.close();
+            render();
+            notify(msg || "已更新");
+          } catch (e) {
+            modal.close();
+            render();
+            notify(e.message);
+          }
+        };
+        confirmBox.showModal();
+      }
+      function check(ok, msg) {
+        if (!ok) throw Error(msg);
+      }
+      function available(p) {
+        check(p && !p.sessions.length, "分区使用中，请先停止所有调用");
+      }
+      function unique(name, id) {
+        check(
+          name &&
+            name.length <= 36 &&
+            !db.profiles.some((p) => p.name === name && p.id !== id),
+          "名称为空、过长或与现有分区重名",
+        );
+      }
+      function allocate(config) {
+        const n = db.next++;
+        const p = {
+          id: idOf(n),
+          created: n - 1,
+          group: db.groups[0],
+          os: osList[0],
+          locale: locales[0],
+          zone: zones[0],
+          size: resolutions[0],
+          node: -1,
+          sessions: [],
+          shared: false,
+          rev: 1,
+          mb: 0,
+          at: now(),
+          ...config,
+        };
+        db.profiles.unshift(p);
+        return p;
+      }
+      const nodeOpts = () => [
+        [-1, "本地网络 · 不锁定 IP"],
+        ...db.nodes.map((n, i) => [i, titleNode(n) + "  /  " + n.ip]),
+      ];
+      function editor(p) {
+        const id = p?.id;
+        show(
+          p ? "编辑分区" : "新建分区",
+          `<div class="fields">${field("分区名称", input("name", p?.name, "例如，东京工作区"), "full")}${field("所属分组", select("group", db.groups, p?.group || group, "所属分组"), "full")}</div><h3>浏览器环境</h3><div class="fields">${field("操作系统", select("os", osList, p?.os, "操作系统"))}${field("窗口分辨率", select("size", resolutions, p?.size, "窗口分辨率"))}${field("显示语言", select("locale", locales, p?.locale, "显示语言"))}${field("时区", select("zone", zones, p?.zone, "时区"))}</div><h3>IceCore 出口</h3>${field("出口节点与固定 IP", select("node", nodeOpts(), p?.node ?? -1, "出口节点"))}<div class="notice" id="routeNote">${routeNote(p?.node ?? -1)}</div><div class="row">${icon(p?.shared ? "users" : "lock")}<b>${p?.shared ? "允许多人共享" : "单人独占"}</b></div><small>全量保存分区数据。需要多人同时调用时，请在「系统设置」修改分区锁定策略。</small>`,
+          p ? "保存修改" : "创建分区",
+          (data) => {
+            const name = data.name.trim();
+            unique(name, id);
+            check(db.groups.includes(data.group), "请重新选择分组");
+            const config = { ...data, name, node: Number(data.node) };
+            if (id) {
+              const current = profile(id);
+              available(current);
+              Object.assign(current, config);
+              current.rev++;
+            } else {
+              allocate(config);
+              resetFilters();
+            }
+            record(id ? "修改分区" : "创建分区", name);
+            return id ? "分区已更新" : "已创建 " + name;
+          },
+          true,
+        );
+      }
+      function routeNote(index) {
+        return index < 0
+          ? "此分区使用本地网络。选择 IceCore 节点可锁定预期出口 IP。"
+          : "锁定预期 IP " +
+              esc(db.nodes[index].ip) +
+              "。设计策略为出口不符时暂停访问，禁止回退直连。此处仅预览配置。";
+      }
+      function detail(p) {
+        show(
+          "分区详情",
+          `<div class="row spread"><div class="row">${tile(p)}<div><h2>${esc(p.name)}</h2><small>${p.id} · ${esc(p.group)}</small></div></div><div>${status(p)}</div></div>
+<div class="chunk"><div class="row spread"><h3>${p.shared ? "多人共享" : "数据独占锁"}</h3>${btn("policy", "锁定设置", "settings", "link", p.id)}</div>${p.sessions.map((s) => line(device(s.person), `<small>${prettyTime(s.at)} 起</small>`)).join("") || "<p>当前空闲，启动时取得数据使用权。</p>"}</div>
+${state(p) === "locked" ? '<div class="notice warn">该数据已由其他设备独占，无法重复调用。请等待对方停止，或由管理员在锁定设置中处理。</div>' : owned(p) ? btn("stop", "停止并归还数据", "stop", "btn", p.id) : btn("start", "启动分区", "play", "btn primary", p.id)}
+<div class="chunk"><h3>浏览器环境</h3>${line("系统 / 内核", esc(p.os) + " · Chromium") + line("分辨率", esc(p.size)) + line("语言 / 时区", esc(p.locale) + " · " + esc(p.zone))}</div>
+<div class="chunk"><h3>IceCore 出口</h3>${line(nodeLabel(p), p.node < 0 ? "本地网络" : "已绑定")}<div class="notice">${routeNote(p.node)}</div></div>
+<div class="chunk"><h3>全量数据 · v${p.rev} · ${mb(p.mb)}</h3><p>${dataParts.join("、")}</p></div>
+${p.sessions.length ? "<small>停止全部调用后可编辑环境和出口。</small>" : btn("edit", "编辑分区", "pen", "btn", p.id)}
+`,
+          "",
+          null,
+          true,
+        );
+      }
+      function policy(p) {
+        show(
+          "锁定设置",
+          `<div class="row">${tile(p)}<b>${esc(p.name)}</b>${tag(p)}</div><div class="notice">${p.shared ? "已允许同时调用。切回独占前，最多只能保留一个使用者。" : "当前为单人独占。解除占用会结束当前调用，下一位使用者仍会自动取得独占锁。"}</div><h3>当前使用者</h3>${p.sessions.map((s) => line(esc(device(s.person)) + `<span class="sub">${prettyTime(s.at)} 起</span>`, btn("release", "解除占用", "unlock", "btn danger", p.id + "|" + s.person + "|" + s.at))).join("") || "<small>暂无占用</small>"}
+${btn("share", p.shared ? "恢复单人独占" : "解锁并允许多人共享", p.shared ? "lock" : "users", "btn primary", p.id + "|" + Number(p.shared))}<small>演示中各人工身份均可模拟管理员。所有变更记入操作日志。</small>`,
+        );
+      }
+      function invoke(op, id, actor, transport = "管理台", node) {
+        if (actor === 3) check(db.ai, "AI 操作权限已关闭");
+        if (op === "list")
+          return db.profiles.map((p) => ({
+            id: p.id,
+            name: p.name,
+            policy: p.shared ? "shared" : "exclusive",
+            users: p.sessions.map((s) => device(s.person)),
+          }));
+        const p = profile(id);
+        check(p, "分区不存在");
+        const log = (text) => record(transport + " · " + text, p.name, actor);
+        if (op === "start") {
+          check(db.online, "同步暂停，无法确认服务端占用状态");
+          check(!owned(p, actor), "当前设备已在使用");
+          if (!p.shared && p.sessions.length)
+            throw Error(
+              "423 已锁定 · " + device(p.sessions[0].person) + " 正在使用",
+            );
+          p.sessions.push({ person: actor, at: now() });
+          p.at = now();
+          log(p.shared ? "共享调用" : "取得独占锁");
+        } else if (op === "stop") {
+          check(owned(p, actor), "当前身份没有使用该分区");
+          p.sessions = p.sessions.filter((s) => s.person !== actor);
+          p.rev++;
+          p.at = now();
+          log("停止并保存新版本");
+        } else if (op === "update") {
+          available(p);
+          check(db.nodes[node], "请选择节点");
+          p.node = node;
+          p.rev++;
+          log("调整出口");
+        }
+        return {
+          id,
+          version: p.rev,
+          policy: p.shared ? "shared" : "exclusive",
+          users: p.sessions.map((s) => device(s.person)),
+          expectedIP: db.nodes[p.node]?.ip || null,
+        };
+      }
+      function aiPage() {
+        return (
+          heading(
+            "AI 控制台",
+            btn("nav", "权限设置", "settings", "btn", "settings"),
+          ) +
+          `<div class="stack"><div class="notice">接口沙盒 · 以「AI 助手」身份调用演示分区。所有入口遵循同一份数据锁，仅在当前演示中更改状态，不发送网络请求。</div><div class="content-grid">
+${panel(
+  "模拟调用",
+  `<div id="api" class="stack">${field("接入方式", select("transport", ["HTTP API", "MCP", "CLI"], "HTTP API", "接入方式"))}${field(
+    "操作",
+    select(
+      "op",
+      [
+        ["start", "启动并取得数据锁"],
+        ["stop", "停止并归还数据"],
+        ["update", "调整固定出口"],
+        ["list", "列出分区"],
+      ],
+      "start",
+      "操作",
+    ),
+  )}${field(
+    "目标分区",
+    select(
+      "target",
+      db.profiles.map((p) => [p.id, p.id + " · " + p.name]),
+      "IP-002",
+      "目标分区",
+    ),
+  )}${field("绑定节点", select("aiNode", nodeOpts().slice(1), 0, "绑定节点"))}${btn("run", "模拟执行", "play", "btn primary")}</div>`,
+)}
+${panel("调用预览", '<div class="stack"><pre id="request"></pre><h3>执行结果</h3><pre id="response">等待调用</pre></div>')}</div></div>`
+        );
+      }
+      function requestPreview() {
+        const [transport, op, id, node] = $$("#api select").map((x) => x.value);
+        $("[name=aiNode]").parentElement.hidden = op !== "update";
+        $("[name=target]").parentElement.hidden = op === "list";
+        const args =
+          op === "list"
+            ? {}
+            : { id, ...(op === "update" ? { node: Number(node) } : {}) };
+        const http =
+          op === "list"
+            ? "GET /v1/profiles"
+            : op === "update"
+              ? "PATCH /v1/profiles/" +
+                id +
+                "\n" +
+                JSON.stringify({ node: Number(node) })
+              : "POST /v1/profiles/" + id + "/" + op;
+        $("#request").textContent =
+          transport === "HTTP API"
+            ? http
+            : transport === "MCP"
+              ? JSON.stringify(
+                  { name: "profile_" + op, arguments: args },
+                  null,
+                  2,
+                )
+              : "iceport profile " +
+                op +
+                (op === "list" ? "" : " " + id) +
+                (op === "update" ? " --node " + node : "");
+        $("#response").textContent = "等待调用";
+        return [op, id, 3, transport, Number(node)];
+      }
+
+      function hideMenu() {
+        document.body.classList.remove("open");
+        $(".mask").hidden = true;
+      }
+      async function act(cmd, id) {
+        const p = profile(id);
+        switch (cmd) {
+          case "menu":
+            if (innerWidth >= 1100) document.body.classList.toggle("fold");
+            else $(".mask").hidden = !document.body.classList.toggle("open");
+            return;
+          case "nav":
+            hideMenu();
+            navigate(id);
+            return;
+          case "help":
+            show(
+              "IcePort 交互演示",
+              `<div class="notice">纯 HTML 演示 · 不启动真实浏览器、访问站点数据、连接服务端或发送 API 请求。请仅填写虚构信息。</div><h3>体验跨端独占</h3><p>1. 启动任意空闲分区。</p><p>2. 从右上角切换到另一台设备，查看该分区的占用人和锁定时间。</p><p>3. 在「系统设置」解除占用，或开启多人共享，再尝试调用。</p><small>${memory ? "浏览器限制本地存储，数据仅在当前页面生效。" : "模拟数据保存在当前浏览器本地，可在系统设置中重置。"}</small>${btn("device", "切换演示身份", "device", "btn primary")}`,
+            );
+            return;
+          case "device":
+            show(
+              "切换演示身份",
+              `<p class="help">模拟另一位成员在不同设备访问同一份数据。切换身份会保留原设备的占用状态。</p>${people
+                .slice(0, 3)
+                .map(
+                  ([name, pc], i) =>
+                    `<button class="pick ${me === i ? "chosen" : ""}" data-do="who" data-id="${i}" type="button"><span class="person row" style="justify-content:center">${name[0]}</span><b>${name}</b><span class="grow muted">${pc}</span>${me === i ? icon("check") : ""}</button>`,
+                )
+                .join("")}<small>AI 助手在「AI 控制台」单独模拟。</small>`,
+            );
+            return;
+          case "who":
+            me = Number(id);
+            modal.close();
+            resetFilters();
+            notify("当前身份 · " + device(me));
+            break;
+          case "layout":
+            layout = id;
+            break;
+          case "filter":
+            filter = id;
+            page = 1;
+            break;
+          case "resetFilter":
+            resetFilters();
+            break;
+          case "prev":
+            page--;
+            break;
+          case "next":
+            page++;
+            break;
+          case "sort":
+            order = order === 1 ? -1 : 1;
+            break;
+          case "refresh":
+            db = read() || db;
+            notify("已重新读取本地演示数据");
+            break;
+          case "clear":
+            selected.clear();
+            break;
+          case "batch":
+            show(
+              "调整分组",
+              field(
+                "将选中的 " + selected.size + " 个分区移动至",
+                select("to", db.groups, "", "目标分组"),
+              ),
+              "确认移动",
+              ({ to }) => {
+                const ps = [...selected].map(profile);
+                ps.forEach(available);
+                check(db.groups.includes(to), "分组已变化");
+                ps.forEach((item) => {
+                  item.group = to;
+                  item.rev++;
+                });
+                record("批量调整分组", to);
+                resetFilters();
+              },
+            );
+            return;
+          case "new":
+            editor();
+            return;
+          case "detail":
+            detail(p);
+            return;
+          case "edit":
+            editor(p);
+            return;
+          case "policy":
+            policy(p);
+            return;
+          case "release": {
+            const [key, person, at] = id.split("|");
+            ask(
+              "解除当前占用？",
+              "将结束 " + device(+person) + " 的模拟调用并归还分区数据。",
+              () => {
+                const item = profile(key);
+                const s = item.sessions.find(
+                  (x) => x.person === +person && x.at === +at,
+                );
+                check(s, "占用状态已改变，请刷新");
+                item.sessions = item.sessions.filter((x) => x !== s);
+                item.rev++;
+                item.at = now();
+                record("解除 " + people[+person][0] + " 的占用", item.name);
+                return "已解除占用";
+              },
+            );
+            return;
+          }
+          case "share": {
+            const [key, was] = id.split("|");
+            ask(
+              +was ? "恢复单人独占？" : "允许多人同时调用？",
+              +was
+                ? "仅保留当前唯一使用者，之后的调用将需要先取得锁。"
+                : "当前使用者保持在线。其他设备和获授权的 AI 也可以同时使用这份数据。",
+              () => {
+                const item = profile(key);
+                check(Number(item.shared) === +was, "策略已变更");
+                check(
+                  !item.shared || item.sessions.length < 2,
+                  "请先解除其他占用，最多保留一个使用者",
+                );
+                item.shared = !item.shared;
+                record(item.shared ? "允许多人共享" : "恢复独占", item.name);
+                return "已更新锁定策略";
+              },
+            );
+            return;
+          }
+          case "start":
+          case "stop": {
+            const result = await change(() => invoke(cmd, id, me));
+            modal.close();
+            notify(
+              cmd === "stop"
+                ? "已停止 · 数据版本 v" + result.version
+                : result.policy === "shared"
+                  ? "已加入共享分区"
+                  : "已启动 · 当前设备独占数据",
+            );
+            break;
+          }
+          case "newGroup":
+          case "rename": {
+            const old = cmd === "rename" ? db.groups[+id] : "";
+            show(
+              old ? "重命名分组" : "新建分组",
+              field("分组名称", input("name", old)),
+              "保存",
+              ({ name }) => {
+                const n = name.trim();
+                check(
+                  n && n.length <= 16 && !db.groups.includes(n),
+                  "请使用 1 到 16 个字符的不同名称",
+                );
+                if (old) {
+                  check(db.groups[+id] === old, "分组已变更");
+                  db.groups[+id] = n;
+                  db.profiles.forEach((item) => {
+                    if (item.group === old) item.group = n;
+                  });
+                } else db.groups.push(n);
+                record("保存分组", n);
+              },
+            );
+            return;
+          }
+          case "showGroup":
+          case "showNode":
+            resetFilters();
+            if (cmd === "showGroup") group = db.groups[+id];
+            else route = id;
+            view = "home";
+            break;
+          case "newNode":
+            show(
+              "新增演示节点",
+              field("城市", input("city", "", "例如，东京")) +
+                field("区域", select("cc", Object.keys(flags), "JP", "区域")) +
+                field("预期 IP", input("ip", "", "例如，192.0.2.32")) +
+                '<div class="notice">只接受文档示例地址段 192.0.2.x、198.51.100.x 或 203.0.113.x。</div>',
+              "添加",
+              ({ city, cc, ip }) => {
+                check(city.trim() && city.length < 12, "请填写较短的城市名");
+                check(
+                  /^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/.test(ip) &&
+                    +ip.split(".").pop() < 256,
+                  "请填写有效的示例 IP",
+                );
+                check(!db.nodes.some((n) => n.ip === ip), "该 IP 已存在");
+                db.nodes.push({ city, cc, ip, delay: 60 });
+                record("新增出口", city);
+              },
+            );
+            return;
+          case "assign": {
+            const list = db.profiles.filter((item) => !item.sessions.length);
+            check(list.length, "没有空闲分区");
+            show(
+              "绑定出口",
+              nodeLabel({ node: +id }) +
+                field(
+                  "选择空闲分区",
+                  select(
+                    "target",
+                    list.map((item) => [item.id, item.name]),
+                    "",
+                    "空闲分区",
+                  ),
+                ),
+              "确认绑定",
+              ({ target }) => {
+                invoke("update", target, me, "管理台", +id);
+                return "已绑定预期出口 IP";
+              },
+            );
+            return;
+          }
+          case "server":
+            show(
+              "配置服务端",
+              `<div class="notice">仅预览配置。请使用示例域名，页面不会连接真实服务。</div>${field("服务地址", `<input name="server" type="url" maxlength="120" required value="${esc(db.server)}">`)}<label class="check"><input name="online" type="checkbox" ${db.online ? "checked" : ""}>开启全量同步和独占锁</label><small>暂停同步后，将阻止新调用，避免无法确认锁状态时重复使用。</small>`,
+              "保存设置",
+              ({ server, online }) => {
+                const url = new URL(server);
+                check(
+                  url.protocol === "https:" &&
+                    !url.username &&
+                    !url.password &&
+                    !url.search &&
+                    !url.hash,
+                  "请输入不含凭据和参数的 HTTPS 地址",
+                );
+                db.server = url.origin + url.pathname;
+                db.online = !!online;
+                record("修改同步设置");
+              },
+            );
+            return;
+          case "toggleAI":
+            await change(() => {
+              db.ai = !db.ai;
+              record(db.ai ? "开启 AI 权限" : "关闭 AI 权限");
+            });
+            break;
+          case "run": {
+            const args = requestPreview();
+            try {
+              const result = await change(() => invoke(...args));
+              $("#response").textContent = JSON.stringify(result, null, 2);
+              chromeUI();
+            } catch (e) {
+              $("#response").textContent = e.message;
+            }
+            return;
+          }
+          case "import":
+            show(
+              "导入分区",
+              `<div class="notice">从 SplitSession 的导出格式预览迁移。仅导入示例分区名称，不要粘贴任何真实站点、登录信息或密钥。</div>${field("示例 JSON", `<textarea class="mono" rows="8" name="json" required maxlength="12000">${esc(JSON.stringify({ format: "facet-export", version: 1, containers: [{ name: "样例工作区" }], rules: [] }, null, 2))}</textarea>`)}`,
+              "导入示例",
+              ({ json }) => {
+                let f;
+                try {
+                  f = JSON.parse(json);
+                } catch {
+                  throw Error("请检查 JSON 格式");
+                }
+                check(
+                  f?.format === "facet-export" &&
+                    f.version === 1 &&
+                    Array.isArray(f.containers) &&
+                    f.containers.length &&
+                    f.containers.length <= 50 &&
+                    !f.jars &&
+                    !f.tabs,
+                  "请使用 1 至 50 个不含登录数据和标签页的示例分区",
+                );
+                const names = f.containers.map((c) =>
+                  typeof c?.name === "string" ? c.name.trim() : "",
+                );
+                names.forEach((n) => unique(n));
+                check(new Set(names).size === names.length, "示例中有重复名称");
+                names.reverse().forEach((name) => allocate({ name }));
+                resetFilters();
+                record("导入示例", names.length + " 个分区");
+                return "已导入 " + names.length + " 个示例分区";
+              },
+            );
+            return;
+          case "reset":
+            ask("恢复初始演示？", "所有本地演示修改都将被替换。", () => {
+              db = seed();
+              me = 0;
+              view = "home";
+              layout = "list";
+              order = 0;
+              resetFilters();
+              return "已恢复初始演示";
+            });
+            return;
+          case "cancelConfirm":
+            confirmBox.close();
+            return;
+          case "close":
+            modal.close();
+            return;
+        }
+        render();
+      }
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-do]");
+        if (b)
+          act(b.dataset.do, b.dataset.id).catch((error) => {
+            if (modal.open) $("#err").textContent = error.message;
+            else notify(error.message);
+          });
+      });
+      document.addEventListener("change", (e) => {
+        const t = e.target;
+        if (t.closest("#api")) requestPreview();
+        else if (t.name === "node")
+          $("#routeNote").textContent = routeNote(+t.value);
+        else if (t.name === "groupFilter" || t.name === "routeFilter") {
+          if (t.name === "groupFilter") group = t.value;
+          else route = t.value;
+          page = 1;
+          results();
+        } else if (t.id === "all" || t.dataset.select) {
+          for (const cb of t.id === "all" ? $$("[data-select]") : [t]) {
+            if (t.checked) selected.add(cb.dataset.select);
+            else selected.delete(cb.dataset.select);
+          }
+          results();
+        }
+      });
+      document.addEventListener("input", (e) => {
+        if (e.target.id === "search") {
+          query = e.target.value;
+          page = 1;
+          results();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "/" &&
+          view === "home" &&
+          !modal.open &&
+          !confirmBox.open &&
+          !e.target.closest("input,select,textarea")
+        ) {
+          e.preventDefault();
+          $("#search").focus();
+        }
+        if (e.key === "Escape") hideMenu();
+      });
+      window.addEventListener("storage", (e) => {
+        if (e.key === KEY) {
+          db = read() || db;
+          if (modal.open) {
+            modal.close();
+            notify("其他窗口更新了数据，请重新打开详情");
+          }
+          if (confirmBox.open) confirmBox.close();
+          render();
+        }
+      });
+      window.matchMedia("(max-width:760px)").addEventListener("change", () => {
+        if (view === "home") results();
+      });
+      window
+        .matchMedia("(min-width:1100px)")
+        .addEventListener("change", hideMenu);
+      render();
+    </script>
+  </body>
+</html>

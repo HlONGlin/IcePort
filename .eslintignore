@@ -1,0 +1,15 @@
+.output/
+.preview/
+studio/native/build/
+.iceport/
+.iceport-data/
+studio/server/data/
+studio/server/browsers/
+.wxt/
+node_modules/
+bridge/dist/
+/tmp/fbb-*/bridge.mjs
+test-results/
+playwright-report/
+coverage/
+keys/

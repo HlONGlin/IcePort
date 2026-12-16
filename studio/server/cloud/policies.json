@@ -1,0 +1,16 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisableFirefoxAccounts": true,
+    "DisableProfileImport": true,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": "",
+    "OfferToSaveLogins": false,
+    "PasswordManagerEnabled": false,
+    "DisableDeveloperTools": true,
+    "DisableProfileRefresh": true,
+    "WebsiteFilter": { "Block": ["file:///*"] }
+  }
+}

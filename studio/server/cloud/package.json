@@ -1,0 +1,12 @@
+{
+  "name": "iceport-nas-desktop",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@novnc/novnc": "1.7.0",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3"
+  }
+}

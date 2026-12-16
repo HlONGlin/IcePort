@@ -1,0 +1,10 @@
+FROM node:24-bookworm-slim
+WORKDIR /app/cloud
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-fund --no-audit && \
+    ./node_modules/.bin/esbuild node_modules/@novnc/novnc/core/rfb.js --bundle --format=esm --outfile=rfb.js && \
+    npm prune --omit=dev --ignore-scripts --no-fund --no-audit && npm cache clean --force
+COPY gateway.mjs ./
+WORKDIR /app
+USER node
+CMD ["node","main.mjs"]

@@ -1,0 +1,26 @@
+node_modules/
+.output/
+.wxt/
+.vite/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+
+# Extension signing key: never commit the private half (see docs/development.md)
+keys/
+*.pem
+
+# Internal working files (kept locally, not published)
+CLAUDE.md
+docs/history/
+docs/PLAN.md
+.preview/
+studio/native/build/
+.iceport/
+.iceport-data/
+studio/server/.env
+studio/server/data/
+studio/server/browsers/
