@@ -1,14 +1,16 @@
 # IcePort Studio 中文版
 
-**[Linux NAS 网页版部署指南](server/NAS.md)** · [NAS 部署包](../.output/iceport/IcePort-NAS.zip) · [网页截图](media/iceport-cloud-manager.png) · [NAS 浏览器](media/iceport-cloud.png) · [手机布局](media/iceport-mobile.png)
+**[Linux NAS 网页版部署指南](server/NAS.md)** · [构建 NAS 部署包](../README.md#linux-nas) · [网页截图](media/iceport-cloud-manager.png) · [NAS 浏览器](media/iceport-cloud.png) · [手机布局](media/iceport-mobile.png)
 
 在项目根目录运行 `pnpm ice:nas` 可重新生成 NAS 部署包。解压后运行 `sh setup.sh --cloud` 启用 NAS 私人浏览器，使用 `sh setup.sh` 可只部署配置服务。选择“云端打开”即可在网页操作 NAS Firefox。扩展的“数据中心 → NAS 网页管理台”只保存快捷地址，不需要本机连接器。网页和扩展使用同一套分区与使用权。升级扩展后，网页的“在 Edge 打开”入口可以通过本机确认页启动独立窗口。
 
 IcePort 把 SplitSession 的轻量标签分区、独立 Edge 窗口、分区服务和 AI 接口放在同一套管理台中。支持 Linux NAS 网页和 Windows 桌面端。界面可从 Edge 工具栏弹窗、侧边栏或管理标签页进入。
 
-[管理台截图](media/iceport-edge.png) · [侧栏截图](media/iceport-panel.png) · [本机扩展压缩包](../.output/iceport/IcePort-Edge.zip) · [服务端接口](server/README.md) · [设计演示](../iceport-demo.html)
+[管理台截图](media/iceport-edge.png) · [侧栏截图](media/iceport-panel.png) · [本机扩展压缩包](https://github.com/HlONGlin/IcePort/releases/latest/download/IcePort-Edge.zip) · [服务端接口](server/README.md) · [设计演示](../iceport-demo.html)
 
 ## 在这台电脑上开始
+
+轻量分区用户可直接参照[中文安装指南](../INSTALL.md)。使用独立窗口前，请先按[源码构建说明](../README.md#从源码构建)安装依赖并编译连接器。
 
 1. 在项目根目录双击 **启动 IcePort.cmd**，也可以运行 `pnpm ice:start`。它会检查本机构建产物，在当前 Windows 用户下注册连接器并以前台方式启动服务。保持终端开启。只体验轻量标签分区时可直接进入第 2 步。
 2. 在 Edge 地址栏输入 `edge://extensions/`，开启开发人员模式，选择“加载解压缩的扩展”，选中项目里的 `.output\iceport\chrome-mv3` 目录。使用 ZIP 时先解压，选择直接包含 `manifest.json` 的目录。ZIP 只包含扩展，独立窗口需要本项目的本机服务。
@@ -16,7 +18,7 @@ IcePort 把 SplitSession 的轻量标签分区、独立 Edge 窗口、分区服�
 4. 固定 IcePort 图标，打开“管理台”。显示“本机服务在线”后，在“新建分区”里选择“独立窗口”。可设置名称、分组、语言、时区、窗口宽高及出口。点击启动，检查“设备与锁”，停止后再编辑。
 5. 使用完毕先保存网页内容，再停止分区，按 Ctrl+C 退出服务。取消当前用户注册用 `pnpm ice:uninstall`，然后可以在 Edge 中移除扩展。移除扩展可能丢失其轻量分区数据。卸载连接器会保留本机独立数据目录。
 
-**本机注册** 使用 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.iceport.studio`，只允许 ID `opjklnjipmggipfjooamgbicgobojbpk`。无需管理员权限。移动项目时请先解除旧位置的注册，再从新位置启动。测试结束后已取消注册，日常 Edge 配置未安装扩展。
+**本机注册** 使用 `HKCU\Software\Microsoft\Edge\NativeMessagingHosts\com.iceport.studio`，只允许 ID `opjklnjipmggipfjooamgbicgobojbpk`。无需管理员权限。移动项目时请先解除旧位置的注册，再从新位置启动。
 
 ## 数据归属与迁移
 
@@ -103,8 +105,6 @@ pnpm ice:uninstall
 
 - `pnpm ice:build` 仅生成中文扩展。`pnpm ice:package` 在 Windows 重新构建并生成 `.output/iceport/IcePort-Edge.zip` 和 SHA-256 文件。修改代码后重新构建并在 Edge 扩展页点刷新。
 - `pnpm ice:native` 构建本机连接器和 IceCore 进程。`pnpm ice:install` 仅注册，`pnpm ice:desk` 仅启动。启动脚本只自动补齐缺失的产物。
-- 2026 年 12 月 16 日本机验收通过 19 项 IcePort 自动化测试及单独 1 项 Windows Edge 原生连接测试。覆盖实际 MV3 页面、独立窗口、链接交接、配置导入导出、双客户端争锁、续租失效、损坏文件、写入回滚、HTTP、CLI、MCP，以及 Edge 经 IceCore 连接本机模拟 HTTP 上游。测试未接入公网代理或部署远程生产服务。弹窗和侧栏按扩展页面在无头 Edge 中验证，未人工操作日常浏览器工具栏。
-- `pnpm typecheck`、`pnpm lint` 和新增代码格式检查通过。`pnpm exec vitest run --exclude "bridge/**"` 通过 954 项。全量 `pnpm test` 中原有 `bridge/src` 的 Unix 套接字、权限和平台路径用例在 Windows 仍有 24 项失败及 5 个错误，1111 项通过。Windows 版独立窗口使用本项目新增的原生连接器。
 
 ## NAS IceCore、文件和 AI
 

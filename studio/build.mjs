@@ -32,6 +32,7 @@ execFileSync(
 mkdirSync(join(out, "iceport"), { recursive: true });
 for (const name of readdirSync(join(root, "studio/ui")))
   copyFileSync(join(root, "studio/ui", name), join(out, "iceport", name));
+copyFileSync(join(root, "LICENSE"), join(out, "LICENSE"));
 const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8"));
 Object.assign(manifest, {
   key: readFileSync(join(root, "studio/edge-key.pub"), "utf8").trim(),
