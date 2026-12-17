@@ -589,7 +589,10 @@ async function act(op, id) {
     case "nasConfig": {
       const initial = nasAddress || state.config?.server || "";
       const root = (value) => {
-        const address = nasRoot(value);
+        let raw = String(value).trim();
+        if (raw && !/^[a-z][a-z0-9+.-]*:\/\//i.test(raw))
+          raw = (/^(localhost|\d{1,3}(\.\d{1,3}){3}|[^./:]+)(:\d+)?(\/|$)/i.test(raw) ? "http://" : "https://") + raw;
+        const address = nasRoot(raw);
         const url = new URL(address);
         if (
           url.protocol === "http:" &&
@@ -611,7 +614,7 @@ async function act(op, id) {
       }
       show(
         "NAS 网页管理台",
-        `${field("管理台根地址", `<input name="nas" type="url" placeholder="https://iceport.example.com" value="${e(initial)}">`)}<small>仅保存 HTTP 或 HTTPS 根地址。远程登录请用 HTTPS。清空可移除快捷地址，本机同步设置保持不变。</small>`,
+        `${field("管理台根地址", `<input name="nas" type="url" placeholder="192.168.1.10:8080 或 https://iceport.example.com" value="${e(initial)}">`)}<small>仅保存 HTTP 或 HTTPS 根地址。远程登录请用 HTTPS。清空可移除快捷地址，本机同步设置保持不变。</small>`,
         "保存并打开",
         async (data) => {
           const address = data.nas ? root(data.nas) : "";
